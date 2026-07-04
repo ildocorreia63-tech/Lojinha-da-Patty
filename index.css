@@ -1,0 +1,62 @@
+/* Modo de Alto Contraste para Acessibilidade */
+.high-contrast {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+.high-contrast * {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-color: #000000 !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+/* Forçar inputs, textareas, selects e botões em alto contraste */
+.high-contrast input, 
+.high-contrast select, 
+.high-contrast textarea {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border: 3px solid #000000 !important;
+  border-radius: 8px !important;
+  font-weight: 900 !important;
+}
+
+.high-contrast button,
+.high-contrast a.button,
+.high-contrast [role="button"] {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border: 3px solid #000000 !important;
+  border-radius: 8px !important;
+  font-weight: 900 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.1em !important;
+}
+
+.high-contrast button:hover,
+.high-contrast a.button:hover,
+.high-contrast [role="button"]:hover {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+.high-contrast a {
+  text-decoration: underline !important;
+  color: #000000 !important;
+  font-weight: 900 !important;
+}
+
+.high-contrast a:hover {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  text-decoration: none !important;
+}
+
+.high-contrast i,
+.high-contrast svg {
+  color: #000000 !important;
+  fill: #000000 !important;
+}
