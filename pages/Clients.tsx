@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
 import { Client } from '../types';
+import { HelpButton } from '../components/HelpButton';
 
 interface ClientsProps {
   clients: Client[];
@@ -14,13 +15,19 @@ const Clients: React.FC<ClientsProps> = ({ clients, setClients, triggerToast, op
   const [editingClient, setEditingClient] = useState<Client | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   
-  const initialFormData = { name: '', phone: '', email: '', address: '' };
+  const initialFormData = { name: '', phone: '', email: '', address: '', loyaltyPoints: 0 };
   const [formData, setFormData] = useState<Omit<Client, 'id' | 'createdAt'>>(initialFormData);
   
   const handleOpenModal = (client?: Client) => {
     if (client) {
       setEditingClient(client);
-      setFormData({ name: client.name, phone: client.phone, email: client.email || '', address: client.address });
+      setFormData({ 
+        name: client.name, 
+        phone: client.phone, 
+        email: client.email || '', 
+        address: client.address,
+        loyaltyPoints: client.loyaltyPoints || 0
+      });
     } else {
       setEditingClient(null);
       setFormData(initialFormData);
@@ -122,7 +129,10 @@ const Clients: React.FC<ClientsProps> = ({ clients, setClients, triggerToast, op
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row justify-between items-center md:items-end gap-4">
         <div>
-          <h2 className="text-3xl font-black text-gray-800 tracking-tight">Minhas Clientes</h2>
+          <h2 className="text-3xl font-black text-gray-800 tracking-tight flex items-center">
+            <span>Minhas Clientes</span>
+            <HelpButton section="clients" />
+          </h2>
           <p className="text-gray-500 font-bold text-xs uppercase tracking-widest">Gerencie seus contatos preferidos.</p>
         </div>
         <div className="flex flex-wrap gap-2 w-full md:w-auto">
@@ -150,9 +160,13 @@ const Clients: React.FC<ClientsProps> = ({ clients, setClients, triggerToast, op
           >
             <div className="flex items-center mb-6" onClick={() => toggleSelect(client.id)}>
               <div className="w-12 h-12 bg-pink-700 rounded-full flex items-center justify-center text-white font-black text-xl shadow-lg shadow-pink-100">{client.name.charAt(0).toUpperCase()}</div>
-              <div className="ml-4">
+              <div className="ml-4 flex-1">
                 <h3 className="font-black text-gray-800">{client.name}</h3>
                 <p className="text-pink-700 text-[10px] font-black uppercase tracking-widest">{client.phone}</p>
+                <div className="flex items-center space-x-1.5 mt-1 bg-pink-50 text-pink-700 px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider w-fit">
+                  <i className="fa-solid fa-crown text-[8px]"></i>
+                  <span>{client.loyaltyPoints || 0} Pontos</span>
+                </div>
               </div>
             </div>
             <div className="flex space-x-2">
@@ -170,26 +184,145 @@ const Clients: React.FC<ClientsProps> = ({ clients, setClients, triggerToast, op
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white rounded-[40px] w-full max-w-lg p-10 shadow-2xl relative border-4 border-pink-50 animate-in zoom-in-95">
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
+          <div className="bg-white rounded-[40px] w-full max-w-4xl p-10 shadow-2xl relative border-4 border-pink-50 animate-in zoom-in-95 my-8">
             <button onClick={() => setIsModalOpen(false)} className="absolute top-8 right-8 text-pink-200 hover:text-pink-700"><i className="fa-solid fa-xmark text-3xl"></i></button>
             <h3 className="text-2xl font-black text-gray-800 mb-8 uppercase tracking-tighter">Ficha da Cliente</h3>
-            <div className="space-y-6">
-              <div>
-                <label className="block text-[11px] font-black text-pink-800 uppercase mb-2 ml-1">NOME COMPLETO *</label>
-                <input type="text" className="w-full border-2 border-pink-100 rounded-2xl px-6 py-4 font-bold" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} />
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {/* Coluna Esquerda: Dados cadastrais */}
+              <div className="space-y-6">
+                <div>
+                  <label className="block text-[11px] font-black text-pink-800 uppercase mb-2 ml-1">NOME COMPLETO *</label>
+                  <input type="text" className="w-full border-2 border-pink-100 rounded-2xl px-6 py-4 font-bold text-sm" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-black text-pink-800 uppercase mb-2 ml-1">WHATSAPP *</label>
+                  <input type="text" className="w-full border-2 border-pink-100 rounded-2xl px-6 py-4 font-bold text-sm" value={formData.phone} onChange={e => setFormData({ ...formData, phone: e.target.value })} />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-black text-pink-800 uppercase mb-2 ml-1">E-MAIL (OPCIONAL)</label>
+                  <input type="email" className="w-full border-2 border-pink-100 rounded-2xl px-6 py-4 font-bold text-sm" placeholder="exemplo@email.com" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-black text-pink-800 uppercase mb-2 ml-1">ENDEREÇO</label>
+                  <textarea className="w-full border-2 border-pink-100 rounded-2xl px-6 py-4 font-bold text-sm resize-none" rows={2} value={formData.address} onChange={e => setFormData({ ...formData, address: e.target.value })} />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-black text-pink-800 uppercase mb-2 ml-1">PONTOS DE FIDELIDADE</label>
+                  <input 
+                    type="number" 
+                    className="w-full border-2 border-pink-100 rounded-2xl px-6 py-4 font-bold text-sm" 
+                    value={formData.loyaltyPoints || 0} 
+                    onChange={e => setFormData({ ...formData, loyaltyPoints: parseInt(e.target.value, 10) || 0 })} 
+                  />
+                </div>
               </div>
-              <div>
-                <label className="block text-[11px] font-black text-pink-800 uppercase mb-2 ml-1">WHATSAPP *</label>
-                <input type="text" className="w-full border-2 border-pink-100 rounded-2xl px-6 py-4 font-bold" value={formData.phone} onChange={e => setFormData({ ...formData, phone: e.target.value })} />
-              </div>
-              <div>
-                <label className="block text-[11px] font-black text-pink-800 uppercase mb-2 ml-1">E-MAIL (OPCIONAL)</label>
-                <input type="email" className="w-full border-2 border-pink-100 rounded-2xl px-6 py-4 font-bold" placeholder="exemplo@email.com" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} />
-              </div>
-              <div>
-                <label className="block text-[11px] font-black text-pink-800 uppercase mb-2 ml-1">ENDEREÇO</label>
-                <textarea className="w-full border-2 border-pink-100 rounded-2xl px-6 py-4 font-bold resize-none" rows={2} value={formData.address} onChange={e => setFormData({ ...formData, address: e.target.value })} />
+
+              {/* Coluna Direita: Programa de Fidelidade & Recompensas */}
+              <div className="bg-pink-50/20 p-6 rounded-[32px] border-2 border-pink-50 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-[10px] font-black uppercase bg-pink-100 text-pink-700 px-3 py-1 rounded-full tracking-widest">
+                      Cartão de Fidelidade
+                    </span>
+                    <span className="text-sm font-black text-pink-700 flex items-center">
+                      <i className="fa-solid fa-crown mr-1"></i> {formData.loyaltyPoints || 0} pts
+                    </span>
+                  </div>
+
+                  {/* Progress bar towards next milestone */}
+                  {(() => {
+                    const pts = formData.loyaltyPoints || 0;
+                    const milestones = [
+                      { value: 50, label: 'Frete Grátis' },
+                      { value: 120, label: 'Mimo Surpresa' },
+                      { value: 250, label: 'Cupom 15% OFF' },
+                      { value: 500, label: 'Perfume Mini' }
+                    ];
+                    
+                    const nextMilestone = milestones.find(m => pts < m.value) || milestones[milestones.length - 1];
+                    const prevMilestoneValue = milestones[milestones.indexOf(nextMilestone) - 1]?.value || 0;
+                    
+                    let progressPct = 100;
+                    if (pts < nextMilestone.value) {
+                      const range = nextMilestone.value - prevMilestoneValue;
+                      const earned = pts - prevMilestoneValue;
+                      progressPct = Math.max(0, Math.min(100, (earned / range) * 100));
+                    }
+                    
+                    return (
+                      <div className="mb-6 bg-white p-4 rounded-2xl border border-pink-100">
+                        <div className="flex justify-between text-[10px] font-black text-gray-500 uppercase tracking-wider mb-2">
+                          <span>Progresso</span>
+                          <span>{pts >= 500 ? 'Nível Máximo! 🎉' : `Faltam ${nextMilestone.value - pts} pts para ${nextMilestone.label}`}</span>
+                        </div>
+                        <div className="w-full h-3 bg-pink-100/50 rounded-full overflow-hidden">
+                          <div className="h-full bg-pink-500 rounded-full transition-all duration-500" style={{ width: `${progressPct}%` }}></div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  <h4 className="text-xs font-black text-pink-800 uppercase tracking-wider mb-3">Recompensas</h4>
+                  
+                  <div className="space-y-3">
+                    {[
+                      { threshold: 50, name: 'Frete Grátis 🚚', desc: 'Isenção de taxa de entrega.' },
+                      { threshold: 120, name: 'Mimo Surpresa 🎁', desc: 'Brinde cheiroso na caixa.' },
+                      { threshold: 250, name: 'Cupom 15% OFF 🌸', desc: 'Desconto extra em todo o pedido.' },
+                      { threshold: 500, name: 'Perfume Mini ✨', desc: 'Miniatura de luxo colecionável.' }
+                    ].map((reward) => {
+                      const isUnlocked = (formData.loyaltyPoints || 0) >= reward.threshold;
+                      
+                      return (
+                        <div 
+                          key={reward.threshold} 
+                          className={`p-3 rounded-2xl border flex items-center justify-between transition-all ${
+                            isUnlocked 
+                              ? 'bg-white border-pink-200 shadow-sm' 
+                              : 'bg-gray-50 border-gray-100 opacity-60'
+                          }`}
+                        >
+                          <div>
+                            <p className={`text-xs font-black ${isUnlocked ? 'text-gray-800' : 'text-gray-400'}`}>
+                              {reward.name}
+                            </p>
+                            <p className="text-[9px] font-bold text-gray-400 mt-0.5">{reward.desc}</p>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <span className={`text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider ${
+                              isUnlocked ? 'bg-pink-100 text-pink-700' : 'bg-gray-100 text-gray-400'
+                            }`}>
+                              {reward.threshold} pts
+                            </span>
+                            {isUnlocked && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (confirm(`Deseja resgatar "${reward.name}" deduzindo ${reward.threshold} pontos da cliente?`)) {
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      loyaltyPoints: Math.max(0, (prev.loyaltyPoints || 0) - reward.threshold)
+                                    }));
+                                    triggerToast(`Resgate de "${reward.name}" efetuado com sucesso! 🎉`);
+                                  }
+                                }}
+                                className="bg-pink-600 hover:bg-pink-700 text-white text-[8px] font-black uppercase px-2 py-1 rounded-lg tracking-wider active:scale-95 transition-all"
+                              >
+                                Resgatar
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="mt-4 pt-4 border-t border-pink-50 text-[9px] font-bold text-pink-400 uppercase tracking-widest text-center italic">
+                  Mimos & carinho para quem ama a Patty! 🌸
+                </div>
               </div>
             </div>
             

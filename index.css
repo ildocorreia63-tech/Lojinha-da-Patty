@@ -60,3 +60,210 @@
   color: #000000 !important;
   fill: #000000 !important;
 }
+
+/* --- DARK MODE STYLING (Modo Escuro Completo e Sem Perdas de Contraste) --- */
+
+/* Transições suaves */
+body, div, nav, header, section, footer, main, select, input, textarea, button, p, h1, h2, h3, h4, h5, h6, span, a, i {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+/* Fundo base em Modo Escuro */
+html.dark {
+  background-color: #0d070b !important;
+  color: #fdf2f8 !important;
+}
+
+html.dark body {
+  background-color: #0d070b !important;
+  color: #fdf2f8 !important;
+}
+
+/* Containers principais, cards e painéis */
+html.dark .bg-white,
+html.dark nav.bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/90,
+html.dark .bg-white\/80 {
+  background-color: #170d14 !important;
+  color: #fdf2f8 !important;
+  border-color: #35152a !important;
+}
+
+/* Campos de busca, filtros e botões com cores personalizadas */
+html.dark .bg-\[\#fff9fa\],
+html.dark .bg-\[\#fff5f7\],
+html.dark .bg-pink-50\/20,
+html.dark .bg-pink-50\/30,
+html.dark .bg-pink-50\/50,
+html.dark .bg-pink-50,
+html.dark .bg-pink-100\/50,
+html.dark .bg-pink-100\/70,
+html.dark .bg-pink-100 {
+  background-color: #24111e !important;
+  color: #fdf2f8 !important;
+  border-color: #3f1933 !important;
+}
+
+/* Botões inativos de marcas e categorias no modo escuro */
+html.dark button.bg-\[\#fff5f7\],
+html.dark button.bg-white,
+html.dark .bg-pink-50 {
+  background-color: #24111e !important;
+  color: #fce7f3 !important;
+  border-color: #3f1933 !important;
+}
+
+html.dark button.bg-\[\#fff5f7\]:hover,
+html.dark button.bg-white:hover {
+  background-color: #33162b !important;
+  color: #ffffff !important;
+  border-color: #ec4899 !important;
+}
+
+/* Cores de textos no Modo Escuro */
+html.dark .text-gray-900,
+html.dark .text-gray-800,
+html.dark .text-gray-700 {
+  color: #ffffff !important;
+}
+
+html.dark .text-gray-600,
+html.dark .text-gray-500 {
+  color: #f9a8d4 !important; /* Rosa claro legível */
+}
+
+html.dark .text-gray-400,
+html.dark .text-gray-300 {
+  color: #f472b6 !important;
+}
+
+html.dark .text-pink-950,
+html.dark .text-pink-900,
+html.dark .text-pink-800,
+html.dark .text-pink-700 {
+  color: #f472b6 !important;
+}
+
+html.dark .text-pink-600 {
+  color: #fb7185 !important;
+}
+
+/* Preços em destaque no Modo Escuro */
+html.dark .font-black.text-pink-700,
+html.dark p.text-pink-700,
+html.dark span.text-pink-700 {
+  color: #f472b6 !important;
+}
+
+/* Bordas no Modo Escuro */
+html.dark .border-pink-50,
+html.dark .border-pink-100,
+html.dark .border-pink-200,
+html.dark .border-pink-300,
+html.dark .border-gray-100,
+html.dark .border-gray-200 {
+  border-color: #35152a !important;
+}
+
+/* Inputs, Textareas e Selects */
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #1f0e1a !important;
+  color: #ffffff !important;
+  border-color: #4a193b !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #db2777 !important;
+}
+
+html.dark input:focus,
+html.dark select:focus,
+html.dark textarea:focus {
+  border-color: #ec4899 !important;
+  background-color: #281222 !important;
+}
+
+/* Alertas de Estoque e Avisos */
+html.dark .bg-amber-50 {
+  background-color: #2a1b0a !important;
+  border-color: #633806 !important;
+}
+
+html.dark .text-amber-800,
+html.dark .text-amber-900,
+html.dark .text-amber-700 {
+  color: #fde047 !important;
+}
+
+html.dark .bg-amber-100 {
+  background-color: #452404 !important;
+  color: #fef08a !important;
+}
+
+html.dark .bg-red-50 {
+  background-color: #2a0b12 !important;
+  border-color: #631220 !important;
+}
+
+html.dark .text-red-700,
+html.dark .text-red-800,
+html.dark .text-red-900 {
+  color: #fca5a5 !important;
+}
+
+html.dark .bg-green-50,
+html.dark .bg-emerald-50 {
+  background-color: #092414 !important;
+  border-color: #105930 !important;
+}
+
+html.dark .text-green-700,
+html.dark .text-green-800,
+html.dark .text-green-900 {
+  color: #86efac !important;
+}
+
+/* Modais e Overlays */
+html.dark .bg-black\/60,
+html.dark .bg-black\/40 {
+  background-color: rgba(0, 0, 0, 0.88) !important;
+}
+
+/* Imagens dentro dos cards */
+html.dark .bg-pink-50\/30,
+html.dark .bg-pink-50\/20 {
+  background-color: #1f0e1a !important;
+}
+
+/* Wishlist e botões de ação */
+html.dark .bg-white\/80 {
+  background-color: rgba(36, 17, 30, 0.85) !important;
+  color: #f472b6 !important;
+}
+
+/* Overlay de Esgotado */
+html.dark .bg-white\/60 {
+  background-color: rgba(13, 7, 11, 0.75) !important;
+}
+
+/* Sombra aprimorada */
+html.dark .shadow-sm,
+html.dark .shadow-md,
+html.dark .shadow-lg,
+html.dark .shadow-xl,
+html.dark .shadow-2xl {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Divisores */
+html.dark .border-t,
+html.dark .border-b,
+html.dark .border-l,
+html.dark .border-r {
+  border-color: #35152a !important;
+}
+

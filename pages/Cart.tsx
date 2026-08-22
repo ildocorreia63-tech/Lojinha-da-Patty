@@ -45,6 +45,79 @@ const Cart: React.FC<CartProps> = ({ cart, removeFromCart, updateQuantity, total
     message: ''
   });
 
+  const [cepInput, setCepInput] = useState('');
+  const [calculatedCep, setCalculatedCep] = useState('');
+  const [matchedRule, setMatchedRule] = useState<any>(null);
+  const [cepError, setCepError] = useState<string | null>(null);
+
+  const formatCEP = (value: string) => {
+    const digits = value.replace(/\D/g, '').slice(0, 8);
+    if (digits.length <= 5) {
+      return digits;
+    }
+    return `${digits.slice(0, 5)}-${digits.slice(5)}`;
+  };
+
+  const handleCalculateShipping = () => {
+    setCepError(null);
+    const cleanCep = cepInput.replace(/\D/g, '');
+    if (cleanCep.length !== 8) {
+      setCepError('Por favor, informe um CEP válido com 8 dígitos! 🌸');
+      setMatchedRule(null);
+      setCalculatedCep('');
+      return;
+    }
+
+    const rules = settings?.shippingRules || [];
+    const cepNum = parseInt(cleanCep, 10);
+    let foundRule = null;
+
+    for (const rule of rules) {
+      const cleanStart = rule.cepStart.replace(/\D/g, '');
+      const cleanEnd = rule.cepEnd.replace(/\D/g, '');
+      const startNum = parseInt(cleanStart, 10);
+      const endNum = parseInt(cleanEnd, 10);
+
+      if (!isNaN(startNum) && !isNaN(endNum)) {
+        if (cepNum >= startNum && cepNum <= endNum) {
+          foundRule = rule;
+          break;
+        }
+      }
+    }
+
+    const formatted = formatCEP(cleanCep);
+    setCalculatedCep(formatted);
+
+    if (foundRule) {
+      setMatchedRule(foundRule);
+    } else {
+      setMatchedRule({
+        id: 'fallback',
+        label: 'Outras Regiões (Padrão)',
+        cost: settings?.shippingFixedValue !== undefined ? settings.shippingFixedValue : 15
+      });
+    }
+
+    // Auto-update customer address CEP if not already present
+    setCustomerInfo(prev => {
+      if (prev.address.includes(formatted)) return prev;
+      const baseAddress = prev.address.replace(/,\s*CEP:\s*\d{5}-\d{3}/gi, '').trim();
+      return {
+        ...prev,
+        address: baseAddress ? `${baseAddress}, CEP: ${formatted}` : `CEP: ${formatted}`
+      };
+    });
+    setGiftInfo(prev => {
+      if (prev.deliveryAddress.includes(formatted)) return prev;
+      const baseAddress = prev.deliveryAddress.replace(/,\s*CEP:\s*\d{5}-\d{3}/gi, '').trim();
+      return {
+        ...prev,
+        deliveryAddress: baseAddress ? `${baseAddress}, CEP: ${formatted}` : `CEP: ${formatted}`
+      };
+    });
+  };
+
   // Verificar se há um carrinho salvo há mais de 24 horas
   useEffect(() => {
     const saved = localStorage.getItem('patty_saved_cart');
@@ -108,8 +181,14 @@ const Cart: React.FC<CartProps> = ({ cart, removeFromCart, updateQuantity, total
       }
       return settings.shippingFixedValue !== undefined ? settings.shippingFixedValue : 15;
     }
+    if (type === 'cep_table') {
+      if (matchedRule) {
+        return matchedRule.cost;
+      }
+      return settings.shippingFixedValue !== undefined ? settings.shippingFixedValue : 15;
+    }
     return 0;
-  }, [settings, total]);
+  }, [settings, total, matchedRule]);
 
   const finalTotal = Math.max(0, total - discountValue + shippingCost);
 
@@ -137,6 +216,11 @@ const Cart: React.FC<CartProps> = ({ cart, removeFromCart, updateQuantity, total
   };
 
   const handleCheckout = () => {
+    if (settings?.shippingType === 'cep_table' && !calculatedCep) {
+      alert("Por favor, digite seu CEP e clique em Calcular no resumo do pedido para sabermos o valor do frete para a sua região! 🌸");
+      return;
+    }
+
     if (isGift) {
       if (!giftInfo.senderName.trim() || !giftInfo.recipientName.trim() || !giftInfo.deliveryAddress.trim() || !giftInfo.senderEmail.trim()) {
         alert("Para um presente, precisamos do seu nome, seu e-mail, o nome de quem recebe e o endereço da entrega! 🎁");
@@ -150,6 +234,9 @@ const Cart: React.FC<CartProps> = ({ cart, removeFromCart, updateQuantity, total
     }
 
     const buyerName = isGift ? giftInfo.senderName : customerInfo.name;
+    const buyerPhone = isGift ? giftInfo.recipientPhone : customerInfo.phone;
+    const buyerEmail = isGift ? giftInfo.senderEmail : customerInfo.email;
+    const buyerAddress = isGift ? giftInfo.deliveryAddress : customerInfo.address;
 
     if (!isGift && onAutoRegister) onAutoRegister(customerInfo);
     
@@ -163,7 +250,14 @@ const Cart: React.FC<CartProps> = ({ cart, removeFromCart, updateQuantity, total
           image: item.image
         })),
         total: finalTotal,
-        clientName: buyerName
+        clientName: buyerName,
+        clientPhone: buyerPhone,
+        clientEmail: buyerEmail,
+        clientAddress: buyerAddress,
+        isGift,
+        discountValue,
+        couponCode: appliedCoupon?.code || undefined,
+        shippingCost
       });
     }
 
@@ -455,6 +549,46 @@ const Cart: React.FC<CartProps> = ({ cart, removeFromCart, updateQuantity, total
              {couponError && <p className="text-[9px] font-black text-red-500 uppercase ml-1">{couponError}</p>}
           </div>
 
+          {/* Seletor e Calculador de CEP */}
+          {settings?.shippingType === 'cep_table' && (
+            <div className="space-y-3 pt-4 border-t border-pink-50">
+               <label className="block text-[9px] font-black text-gray-700 uppercase tracking-widest ml-1">Calcular Frete por CEP 📍</label>
+               <div className="flex gap-2">
+                  <input 
+                    type="text" 
+                    placeholder="00000-000" 
+                    maxLength={9}
+                    className="flex-1 px-4 py-3 bg-pink-50/50 border-2 border-pink-100 rounded-xl font-black text-xs outline-none focus:border-pink-500 transition-all font-mono"
+                    value={cepInput}
+                    onChange={e => setCepInput(formatCEP(e.target.value))}
+                  />
+                  <button 
+                    type="button"
+                    onClick={handleCalculateShipping}
+                    className="bg-pink-700 text-white px-4 py-3 rounded-xl font-black text-[10px] uppercase shadow-md active:scale-95 transition-all"
+                  >
+                    Calcular
+                  </button>
+               </div>
+               {cepError && <p className="text-[9px] font-black text-red-500 uppercase ml-1 leading-tight">{cepError}</p>}
+               
+               {calculatedCep && matchedRule && (
+                 <div className="bg-pink-50/50 p-3.5 rounded-2xl border border-pink-100/80 animate-in fade-in duration-300 space-y-1">
+                   <p className="text-[9px] font-black text-pink-700 uppercase tracking-wide flex items-center gap-1">
+                     <i className="fa-solid fa-truck text-[8px]"></i>
+                     Entrega para {matchedRule.label}:
+                   </p>
+                   <div className="flex justify-between items-end">
+                     <span className="text-[10px] font-bold text-gray-500 font-mono">CEP {calculatedCep}</span>
+                     <span className="text-xs font-black text-pink-900">
+                       {matchedRule.cost > 0 ? `R$ ${matchedRule.cost.toFixed(2)}` : 'Grátis 🚚'}
+                     </span>
+                   </div>
+                 </div>
+               )}
+            </div>
+          )}
+
           <div className="space-y-4 pt-4 border-t border-pink-50">
             <div className="flex justify-between items-center text-gray-500 font-bold uppercase text-[10px] tracking-widest">
               <span>Subtotal Geral</span>
@@ -467,8 +601,10 @@ const Cart: React.FC<CartProps> = ({ cart, removeFromCart, updateQuantity, total
               </div>
             )}
             <div className="flex justify-between items-center text-gray-500 font-bold uppercase text-[10px] tracking-widest">
-              <span>Frete</span>
-              {shippingCost > 0 ? (
+              <span>Frete {matchedRule && `(${matchedRule.label})`}</span>
+              {settings?.shippingType === 'cep_table' && !calculatedCep ? (
+                <span className="text-pink-600 font-black text-[9px] uppercase tracking-wide">Calcule o CEP acima 📍</span>
+              ) : shippingCost > 0 ? (
                 <span>R$ {shippingCost.toFixed(2)}</span>
               ) : (
                 <span className="text-green-600 font-black">Grátis 🚚</span>

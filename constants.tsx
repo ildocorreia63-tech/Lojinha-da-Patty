@@ -11,7 +11,7 @@ export const COLORS = {
 export const STOCK_THRESHOLD = 5; 
 
 // Nome do arquivo do logo enviado pelo usuário
-export const LOGO_FILENAME = 'IMG-20260125-WA0002-removebg-preview.png';
+export const LOGO_FILENAME = 'logo_patty.jpg';
 
 export const ADMIN_PASSWORD = 'patty123'; 
 

@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Client, Order } from '../types';
+import { HelpButton } from '../components/HelpButton';
 
 interface ReportsProps {
   clients: Client[];
@@ -245,7 +246,10 @@ const Reports: React.FC<ReportsProps> = ({ clients, orders, triggerToast, whatsa
         {/* Cabeçalho e Botão de Exportar */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-pink-100 pb-6">
           <div className="space-y-1">
-            <h3 className="text-2xl font-black text-gray-900 uppercase tracking-tight">Ranking de Melhores Clientes 🏆</h3>
+            <h3 className="text-2xl font-black text-gray-900 uppercase tracking-tight flex items-center">
+              <span>Ranking de Melhores Clientes 🏆</span>
+              <HelpButton section="reports" />
+            </h3>
             <p className="text-[10px] font-black text-gray-400 uppercase tracking-wider">Veja quem mais valoriza seus mimos e envie cupons VIP!</p>
           </div>
           <button 

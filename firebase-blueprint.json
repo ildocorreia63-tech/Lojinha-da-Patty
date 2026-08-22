@@ -1,0 +1,82 @@
+{
+  "collections": {
+    "products": {
+      "fields": {
+        "id": "string",
+        "name": "string",
+        "description": "string",
+        "price": "number",
+        "category": "string",
+        "brand": "string",
+        "stock": "number",
+        "image": "string",
+        "isPromotion": "boolean",
+        "promoPrice": "number",
+        "rating": "number"
+      }
+    },
+    "clients": {
+      "fields": {
+        "id": "string",
+        "name": "string",
+        "phone": "string",
+        "email": "string",
+        "address": "string",
+        "createdAt": "string"
+      }
+    },
+    "coupons": {
+      "fields": {
+        "id": "string",
+        "code": "string",
+        "type": "string",
+        "value": "number",
+        "label": "string",
+        "description": "string"
+      }
+    },
+    "settings": {
+      "fields": {
+        "storeName": "string",
+        "whatsapp": "string",
+        "instagram": "string",
+        "facebook": "string",
+        "tiktok": "string",
+        "logo": "string",
+        "stockThreshold": "number",
+        "enableNotifications": "boolean",
+        "enableWhatsappAlerts": "boolean",
+        "adminPassword": "string",
+        "customDomain": "string",
+        "storeUrl": "string",
+        "bannerImage": "string",
+        "highContrastMode": "boolean",
+        "darkMode": "boolean",
+        "shippingType": "string",
+        "shippingFixedValue": "number",
+        "shippingFreeThreshold": "number",
+        "smtpHost": "string",
+        "smtpPort": "string",
+        "smtpUser": "string",
+        "smtpPass": "string",
+        "enableOrderEmailConfirmations": "boolean"
+      }
+    },
+    "orders": {
+      "fields": {
+        "id": "string",
+        "date": "string",
+        "status": "string",
+        "clientName": "string",
+        "clientPhone": "string",
+        "clientEmail": "string",
+        "clientAddress": "string",
+        "isGift": "boolean",
+        "total": "number",
+        "discountValue": "number",
+        "couponCode": "string",
+        "shippingCost": "number"
+      }
+    }
+  }
+}

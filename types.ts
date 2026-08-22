@@ -7,6 +7,7 @@ export interface Product {
   oldPrice?: number;
   costPrice?: number;
   onSale?: boolean;
+  brand?: string;
   category: 'Perfume' | 'Cosmético' | 'Maquiagem' | 'Outros';
   stock: number;
   image: string;
@@ -33,6 +34,7 @@ export interface Client {
   email?: string;
   address: string;
   createdAt: string;
+  loyaltyPoints?: number; // Pontos acumulados no programa de fidelidade
 }
 
 export interface CartItem extends Product {
@@ -54,6 +56,21 @@ export interface Order {
   total: number;
   status: 'Pendente' | 'Entregue' | 'Cancelado';
   clientName?: string;
+  clientPhone?: string;
+  clientEmail?: string;
+  clientAddress?: string;
+  isGift?: boolean;
+  discountValue?: number;
+  couponCode?: string;
+  shippingCost?: number;
+}
+
+export interface ShippingRule {
+  id: string;
+  label: string;
+  cepStart: string;
+  cepEnd: string;
+  cost: number;
 }
 
 export interface StoreSettings {
@@ -76,7 +93,9 @@ export interface StoreSettings {
   enableOrderEmailConfirmations?: boolean;
   bannerImage?: string; // Novo campo para o banner do topo gerado por IA
   highContrastMode?: boolean; // Novo campo para o modo de alto contraste
-  shippingType?: 'fixed' | 'free_threshold' | 'free'; // Tipo de frete
-  shippingFixedValue?: number; // Valor do frete fixo
+  darkMode?: boolean; // Novo campo para o modo escuro (Dark Mode)
+  shippingType?: 'fixed' | 'free_threshold' | 'free' | 'cep_table'; // Tipo de frete
+  shippingFixedValue?: number; // Valor do frete fixo / fallback
   shippingFreeThreshold?: number; // Valor mínimo para frete grátis
+  shippingRules?: ShippingRule[]; // Tabela de frete por CEP
 }

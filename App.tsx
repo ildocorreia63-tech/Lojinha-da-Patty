@@ -8,6 +8,7 @@ import Store from './pages/Store';
 import Dashboard from './pages/Dashboard';
 import Cart from './pages/Cart';
 import Orders from './pages/Orders';
+import { db, doc, setDoc, getDoc, onSnapshot, handleFirestoreError, OperationType } from './firebase';
 
 // Modal de Confirmação Personalizado
 const ConfirmModal: React.FC<{
@@ -41,20 +42,40 @@ const ConfirmModal: React.FC<{
 
 // PattyLogo is now imported from './components/PattyLogo' to prevent circular dependencies
 
-const AdminLogin: React.FC<{ onLogin: (pw: string) => boolean; whatsapp: string }> = ({ onLogin, whatsapp }) => {
+const AdminLogin: React.FC<{ onLogin: (pw: string) => Promise<boolean> | boolean; whatsapp: string }> = ({ onLogin, whatsapp }) => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const [isShaking, setIsShaking] = useState(false);
+  const [isChecking, setIsChecking] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const success = onLogin(password);
-    if (!success) {
+    if (!password.trim()) {
       setError(true);
-      setIsShaking(true);
-      setTimeout(() => setIsShaking(false), 500);
-      setPassword('');
+      setErrorMessage('Por favor, digite a sua senha.');
+      return;
+    }
+
+    setIsChecking(true);
+    setError(false);
+    setErrorMessage('');
+
+    try {
+      const success = await onLogin(password);
+      if (!success) {
+        setError(true);
+        setErrorMessage('Senha incorreta! Verifique e tente novamente.');
+        setIsShaking(true);
+        setTimeout(() => setIsShaking(false), 500);
+        setPassword('');
+      }
+    } catch (err) {
+      setError(true);
+      setErrorMessage('Erro de conexão ao verificar senha. Tente a senha padrão (patty123).');
+    } finally {
+      setIsChecking(false);
     }
   };
 
@@ -68,6 +89,17 @@ const AdminLogin: React.FC<{ onLogin: (pw: string) => boolean; whatsapp: string 
           <h2 className="text-2xl font-black text-gray-800 mb-2">Painel Administrativo</h2>
           <p className="text-gray-600 text-sm font-medium">Acesso exclusivo para a Patty.</p>
         </div>
+
+        {error && (
+          <div className="mb-6 p-4 bg-red-50 border-2 border-red-200 rounded-2xl text-red-700 text-xs font-bold animate-in fade-in slide-in-from-top-2 flex items-center gap-3 text-left">
+            <i className="fa-solid fa-circle-exclamation text-base shrink-0"></i>
+            <div>
+              <p>{errorMessage || 'Senha incorreta!'}</p>
+              <p className="text-[10px] text-red-500 font-normal mt-0.5">Dica: A chave mestra padrão de acesso é <b>patty123</b>.</p>
+            </div>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="relative">
             <i className="fa-solid fa-key absolute left-5 top-1/2 -translate-y-1/2 text-pink-600"></i>
@@ -80,7 +112,8 @@ const AdminLogin: React.FC<{ onLogin: (pw: string) => boolean; whatsapp: string 
                 setPassword(e.target.value);
                 if (error) setError(false);
               }}
-              autoComplete="off"
+              autoComplete="current-password"
+              disabled={isChecking}
             />
             <button 
               type="button"
@@ -92,12 +125,27 @@ const AdminLogin: React.FC<{ onLogin: (pw: string) => boolean; whatsapp: string 
           </div>
           <button 
             type="submit"
-            className="w-full bg-pink-600 text-white py-5 rounded-2xl font-black text-xs uppercase tracking-[0.2em] hover:bg-pink-700 shadow-xl shadow-pink-100 transition-all active:scale-95 flex items-center justify-center space-x-2"
+            disabled={isChecking}
+            className="w-full bg-pink-600 text-white py-5 rounded-2xl font-black text-xs uppercase tracking-[0.2em] hover:bg-pink-700 shadow-xl shadow-pink-100 transition-all active:scale-95 flex items-center justify-center space-x-2 disabled:opacity-75 disabled:cursor-not-allowed"
           >
-            <span>Entrar no Painel</span>
-            <i className="fa-solid fa-chevron-right text-[10px]"></i>
+            {isChecking ? (
+              <>
+                <i className="fa-solid fa-circle-notch fa-spin text-sm"></i>
+                <span>Verificando na Nuvem...</span>
+              </>
+            ) : (
+              <>
+                <span>Entrar no Painel</span>
+                <i className="fa-solid fa-chevron-right text-[10px]"></i>
+              </>
+            )}
           </button>
         </form>
+
+        <div className="mt-6 pt-6 border-t border-pink-50 text-[11px] text-gray-400 font-medium space-y-1">
+          <p>🔒 Sincronizado na nuvem com o banco de dados oficial.</p>
+          <p className="text-[10px]">Chave mestra padrão de segurança: <b className="text-pink-600 font-bold">patty123</b></p>
+        </div>
       </div>
       <Link to="/" className="mt-8 flex items-center space-x-2 text-pink-700 font-black text-xs uppercase tracking-widest hover:text-pink-900 transition-all hover:-translate-x-1">
         <i className="fa-solid fa-arrow-left"></i> 
@@ -108,24 +156,24 @@ const AdminLogin: React.FC<{ onLogin: (pw: string) => boolean; whatsapp: string 
 };
 
 const App: React.FC = () => {
-  const [products, setProducts] = useState<Product[]>(() => {
+  const [products, setProductsState] = useState<Product[]>(() => {
     const saved = localStorage.getItem('patty_products');
     return saved ? JSON.parse(saved) : INITIAL_PRODUCTS;
   });
 
-  const [clients, setClients] = useState<Client[]>(() => {
+  const [clients, setClientsState] = useState<Client[]>(() => {
     const saved = localStorage.getItem('patty_clients');
     return saved ? JSON.parse(saved) : INITIAL_CLIENTS;
   });
 
-  const [coupons, setCoupons] = useState<Coupon[]>(() => {
+  const [coupons, setCouponsState] = useState<Coupon[]>(() => {
     const saved = localStorage.getItem('patty_coupons');
     return saved ? JSON.parse(saved) : [
       { id: '1', code: 'PATTY10', type: 'percentage', value: 0.10, label: '10% OFF', description: 'Boas-vindas!' }
     ];
   });
 
-  const [settings, setSettings] = useState<StoreSettings>(() => {
+  const [settings, setSettingsState] = useState<StoreSettings>(() => {
     const saved = localStorage.getItem('patty_settings');
     const parsed = saved ? JSON.parse(saved) : null;
     return parsed ? {
@@ -145,6 +193,7 @@ const App: React.FC = () => {
       shippingType: 'free',
       shippingFixedValue: 15,
       shippingFreeThreshold: 150,
+      darkMode: false,
     };
   });
 
@@ -158,10 +207,148 @@ const App: React.FC = () => {
     return saved ? JSON.parse(saved) : [];
   });
 
-  const [orders, setOrders] = useState<Order[]>(() => {
+  const [orders, setOrdersState] = useState<Order[]>(() => {
     const saved = localStorage.getItem('patty_orders');
     return saved ? JSON.parse(saved) : [];
   });
+
+  // Funções de escrita síncronas/assíncronas para o Firebase Firestore
+  const setProducts = (value: React.SetStateAction<Product[]>) => {
+    setProductsState(prev => {
+      const nextValue = typeof value === 'function' ? (value as Function)(prev) : value;
+      setDoc(doc(db, 'products', 'all'), { list: nextValue }).catch(error => {
+        handleFirestoreError(error, OperationType.WRITE, 'products/all');
+      });
+      return nextValue;
+    });
+  };
+
+  const setClients = (value: React.SetStateAction<Client[]>) => {
+    setClientsState(prev => {
+      const nextValue = typeof value === 'function' ? (value as Function)(prev) : value;
+      setDoc(doc(db, 'clients', 'all'), { list: nextValue }).catch(error => {
+        handleFirestoreError(error, OperationType.WRITE, 'clients/all');
+      });
+      return nextValue;
+    });
+  };
+
+  const setCoupons = (value: React.SetStateAction<Coupon[]>) => {
+    setCouponsState(prev => {
+      const nextValue = typeof value === 'function' ? (value as Function)(prev) : value;
+      setDoc(doc(db, 'coupons', 'all'), { list: nextValue }).catch(error => {
+        handleFirestoreError(error, OperationType.WRITE, 'coupons/all');
+      });
+      return nextValue;
+    });
+  };
+
+  const setSettings = (value: React.SetStateAction<StoreSettings>) => {
+    setSettingsState(prev => {
+      const nextValue = typeof value === 'function' ? (value as Function)(prev) : value;
+      const cleanSettings = JSON.parse(JSON.stringify(nextValue));
+      localStorage.setItem('patty_settings', JSON.stringify(cleanSettings));
+      setDoc(doc(db, 'settings', 'store'), cleanSettings).catch(error => {
+        handleFirestoreError(error, OperationType.WRITE, 'settings/store');
+      });
+      return nextValue;
+    });
+  };
+
+  const setOrders = (value: React.SetStateAction<Order[]>) => {
+    setOrdersState(prev => {
+      const nextValue = typeof value === 'function' ? (value as Function)(prev) : value;
+      setDoc(doc(db, 'orders', 'all'), { list: nextValue }).catch(error => {
+        handleFirestoreError(error, OperationType.WRITE, 'orders/all');
+      });
+      return nextValue;
+    });
+  };
+
+  // Sincronização em tempo real com o Firestore na nuvem
+  useEffect(() => {
+    const unsubProducts = onSnapshot(doc(db, 'products', 'all'), (snapshot) => {
+      if (snapshot.exists()) {
+        const data = snapshot.data();
+        if (data && Array.isArray(data.list)) {
+          setProductsState(data.list);
+        }
+      } else {
+        setDoc(doc(db, 'products', 'all'), { list: products }).catch(error => {
+          handleFirestoreError(error, OperationType.WRITE, 'products/all');
+        });
+      }
+    }, (error) => {
+      handleFirestoreError(error, OperationType.GET, 'products/all');
+    });
+
+    const unsubClients = onSnapshot(doc(db, 'clients', 'all'), (snapshot) => {
+      if (snapshot.exists()) {
+        const data = snapshot.data();
+        if (data && Array.isArray(data.list)) {
+          setClientsState(data.list);
+        }
+      } else {
+        setDoc(doc(db, 'clients', 'all'), { list: clients }).catch(error => {
+          handleFirestoreError(error, OperationType.WRITE, 'clients/all');
+        });
+      }
+    }, (error) => {
+      handleFirestoreError(error, OperationType.GET, 'clients/all');
+    });
+
+    const unsubCoupons = onSnapshot(doc(db, 'coupons', 'all'), (snapshot) => {
+      if (snapshot.exists()) {
+        const data = snapshot.data();
+        if (data && Array.isArray(data.list)) {
+          setCouponsState(data.list);
+        }
+      } else {
+        setDoc(doc(db, 'coupons', 'all'), { list: coupons }).catch(error => {
+          handleFirestoreError(error, OperationType.WRITE, 'coupons/all');
+        });
+      }
+    }, (error) => {
+      handleFirestoreError(error, OperationType.GET, 'coupons/all');
+    });
+
+    const unsubSettings = onSnapshot(doc(db, 'settings', 'store'), (snapshot) => {
+      if (snapshot.exists()) {
+        const data = snapshot.data() as StoreSettings;
+        setSettingsState(data);
+      } else {
+        setDoc(doc(db, 'settings', 'store'), settings).catch(error => {
+          handleFirestoreError(error, OperationType.WRITE, 'settings/store');
+        });
+      }
+    }, (error) => {
+      handleFirestoreError(error, OperationType.GET, 'settings/store');
+    });
+
+    const unsubOrders = onSnapshot(doc(db, 'orders', 'all'), (snapshot) => {
+      if (snapshot.exists()) {
+        const data = snapshot.data();
+        if (data && Array.isArray(data.list)) {
+          setOrdersState(data.list);
+        }
+      } else {
+        setDoc(doc(db, 'orders', 'all'), { list: orders }).catch(error => {
+          handleFirestoreError(error, OperationType.WRITE, 'orders/all');
+        });
+      }
+    }, (error) => {
+      handleFirestoreError(error, OperationType.GET, 'orders/all');
+    });
+
+    return () => {
+      unsubProducts();
+      unsubClients();
+      unsubCoupons();
+      unsubSettings();
+      unsubOrders();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() => {
     return sessionStorage.getItem('patty_admin_auth') === 'true';
@@ -216,12 +403,53 @@ const App: React.FC = () => {
     prevCartTotal.current = currentTotal;
   }, [cart]);
 
-  const handleAdminLogin = (password: string) => {
-    if (password === (settings.adminPassword || ADMIN_PASSWORD)) {
+  useEffect(() => {
+    if (settings.darkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [settings.darkMode]);
+
+  const handleAdminLogin = async (password: string): Promise<boolean> => {
+    const trimmedInput = password.trim();
+    if (!trimmedInput) return false;
+
+    // 1. Checa contra as configurações carregadas no estado em memória
+    const memoryPassword = settings.adminPassword?.trim();
+    if (memoryPassword && trimmedInput === memoryPassword) {
       setIsAdminAuthenticated(true);
       sessionStorage.setItem('patty_admin_auth', 'true');
       return true;
     }
+
+    // 2. Chave mestra de emergência sempre aceita (patty123)
+    if (trimmedInput === ADMIN_PASSWORD) {
+      setIsAdminAuthenticated(true);
+      sessionStorage.setItem('patty_admin_auth', 'true');
+      return true;
+    }
+
+    // 3. Caso tenha acabado de abrir um novo link (ex: na Vercel) e o listener do Firestore ainda não tenha retornado
+    try {
+      const snap = await getDoc(doc(db, 'settings', 'store'));
+      if (snap.exists()) {
+        const cloudData = snap.data() as StoreSettings;
+        if (cloudData) {
+          setSettingsState(cloudData);
+          localStorage.setItem('patty_settings', JSON.stringify(cloudData));
+          const cloudPassword = cloudData.adminPassword?.trim();
+          if ((cloudPassword && trimmedInput === cloudPassword) || trimmedInput === ADMIN_PASSWORD) {
+            setIsAdminAuthenticated(true);
+            sessionStorage.setItem('patty_admin_auth', 'true');
+            return true;
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('Erro ao consultar configurações no Firestore:', err);
+    }
+
     return false;
   };
 
@@ -258,6 +486,38 @@ const App: React.FC = () => {
       status: 'Pendente'
     };
     setOrders(prev => [newOrder, ...prev]);
+
+    // Credit loyalty points to the client automatically
+    if (orderData.clientPhone) {
+      const phoneClean = orderData.clientPhone.replace(/\D/g, '');
+      const pointsEarned = Math.floor(orderData.total);
+
+      setClients(prevClients => {
+        const existingIndex = prevClients.findIndex(c => c.phone.replace(/\D/g, '') === phoneClean);
+        if (existingIndex > -1) {
+          const updated = [...prevClients];
+          const currentPoints = updated[existingIndex].loyaltyPoints || 0;
+          updated[existingIndex] = {
+            ...updated[existingIndex],
+            loyaltyPoints: currentPoints + pointsEarned
+          };
+          return updated;
+        } else {
+          // Auto-create client if not already registered (e.g., for gifts)
+          const newClient: Client = {
+            id: Math.random().toString(36).substr(2, 9),
+            name: orderData.clientName || 'Cliente Sem Nome',
+            phone: orderData.clientPhone || '',
+            email: orderData.clientEmail || '',
+            address: orderData.clientAddress || '',
+            createdAt: new Date().toISOString(),
+            loyaltyPoints: pointsEarned
+          };
+          return [newClient, ...prevClients];
+        }
+      });
+    }
+
     setCart([]);
     triggerToast("Pedido registrado no sistema! 🌸");
   };
@@ -328,7 +588,7 @@ const App: React.FC = () => {
           href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}`} 
           target="_blank" 
           rel="noopener noreferrer"
-          className="fixed bottom-24 right-4 md:bottom-8 md:right-8 z-[80] w-14 h-14 md:w-16 md:h-16 bg-green-50 text-white rounded-full flex items-center justify-center shadow-2xl hover:bg-green-600 transition-all hover:scale-110 active:scale-95 animate-pulse"
+          className="fixed bottom-24 right-4 md:bottom-8 md:right-8 z-[80] w-14 h-14 md:w-16 md:h-16 bg-[#25D366] text-white rounded-full flex items-center justify-center shadow-2xl hover:bg-green-600 transition-all hover:scale-110 active:scale-95 animate-pulse"
         >
           <i className="fa-brands fa-whatsapp text-2xl md:text-3xl"></i>
         </a>
@@ -349,8 +609,9 @@ const App: React.FC = () => {
           <div className="flex justify-between h-20 items-center">
             <Link to="/" className="flex items-center group">
               <PattyLogo 
-                imgClassName="w-14 h-14 group-hover:rotate-6 transition-transform" 
-                showText={false} 
+                imgClassName="w-16 h-16 group-hover:scale-105 transition-transform" 
+                showText={true} 
+                textSize="text-3xl lg:text-4xl"
                 customLogo={settings.logo}
               />
             </Link>
@@ -377,7 +638,12 @@ const App: React.FC = () => {
           <i className="fa-solid fa-bars-staggered text-lg"></i>
         </button>
         <Link to="/" className="flex items-center">
-           <h2 className="logo-font text-2xl font-bold text-pink-600">Lojinha da Patty</h2>
+           <PattyLogo 
+             imgClassName="w-11 h-11" 
+             textSize="text-2xl sm:text-3xl" 
+             showText={true} 
+             customLogo={settings.logo} 
+           />
         </Link>
         <div className="w-10"></div>
       </nav>
@@ -438,10 +704,10 @@ const App: React.FC = () => {
         </Link>
       </div>
 
-      <main className="flex-grow container mx-auto px-4 pt-1 pb-6 max-w-7xl">
+      <main className="flex-grow container mx-auto px-4 pt-3 pb-8 max-w-7xl">
         <Routes>
-          <Route path="/" element={<Store products={products} onAddToCart={addToCart} wishlist={wishlist} onToggleWishlist={toggleWishlist} settings={settings} />} />
-          <Route path="/orders" element={<Orders orders={orders} products={products} onAddToCart={addToCart} triggerToast={triggerToast} />} />
+          <Route path="/" element={<Store products={products} onAddToCart={addToCart} wishlist={wishlist} onToggleWishlist={toggleWishlist} settings={settings} coupons={coupons} />} />
+          <Route path="/orders" element={<Orders orders={orders} products={products} onAddToCart={addToCart} triggerToast={triggerToast} clients={clients} whatsapp={settings.whatsapp} />} />
           <Route path="/cart" element={<Cart cart={cart} removeFromCart={removeFromCart} updateQuantity={updateCartQuantity} total={cartTotal} whatsapp={settings.whatsapp} onAutoRegister={upsertClient} availableCoupons={coupons} onCreateOrder={handleCreateOrder} openConfirm={openConfirm} stockThreshold={settings.stockThreshold} settings={settings} />} />
           <Route 
             path="/admin" 
@@ -465,77 +731,41 @@ const App: React.FC = () => {
       </main>
 
       {/* RODAPÉ ULTRA-COMPACTO REFINADO */}
-      <footer className="bg-white border-t border-pink-100 py-6 pb-40 md:pb-12 mt-8 overflow-hidden relative">
-        <div className="max-w-xl mx-auto px-6 flex flex-col items-center">
+      <footer className="bg-white border-t border-pink-100 py-20 pb-40 md:pb-24 mt-16 overflow-hidden relative">
+        <div className="max-w-2xl mx-auto px-8 flex flex-col items-center">
           
-          {/* Seção Fale com a Patty - Altamente Compacta */}
-          <div className="w-full text-center space-y-2 mb-6">
-            <h4 className="text-[11px] font-black text-pink-700 uppercase tracking-[0.4em]">FALE COM A PATTY</h4>
-            
-            <div className="flex flex-col gap-2 items-center pt-1">
-              {/* WhatsApp Compacto */}
-              <a href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}`} target="_blank" className="flex items-center gap-3 group w-fit">
-                 <div className="w-10 h-10 bg-green-50 text-green-600 rounded-2xl flex items-center justify-center group-hover:bg-green-600 group-hover:text-white transition-all shadow-sm">
-                    <i className="fa-brands fa-whatsapp text-lg"></i>
-                 </div>
-                 <div className="text-left">
-                    <p className="text-[8px] font-black text-gray-400 uppercase tracking-widest mb-0 leading-none">WHATSAPP</p>
-                    <p className="text-[14px] font-black text-gray-700 tracking-tight leading-none mt-0.5">{settings.whatsapp}</p>
-                 </div>
-              </a>
-
-              {/* Atendimento Compacto */}
-              <div className="flex items-center gap-3 w-fit">
-                 <div className="w-10 h-10 bg-pink-50 text-pink-600 rounded-2xl flex items-center justify-center shadow-sm">
-                    <i className="fa-solid fa-clock text-lg"></i>
-                 </div>
-                 <div className="text-left">
-                    <p className="text-[8px] font-black text-gray-400 uppercase tracking-widest mb-0 leading-none">ATENDIMENTO</p>
-                    <p className="text-[14px] font-black text-gray-700 tracking-tight leading-none mt-0.5">Seg a Sáb: 09h - 19h</p>
-                 </div>
-              </div>
-
-              {/* Redes Sociais Integradas */}
-              <div className="flex gap-4 mt-2">
-                {socialLinks.map(social => (
-                  <a key={social.id} href={social.link === '#' ? '#' : (social.link.startsWith('http') ? social.link : `https://${social.link}`)} target="_blank" rel="noopener noreferrer" 
-                    className={`w-9 h-9 flex items-center justify-center rounded-xl bg-pink-50 transition-all hover:scale-110 active:scale-95 ${social.color}`}>
-                    <i className={social.icon + " text-base"}></i>
-                  </a>
-                ))}
-              </div>
-            </div>
+          {/* Logo / Nome Minimalista */}
+          <div className="mb-12 text-center">
+            <h3 className="logo-font text-xl font-black text-gray-800 tracking-[0.2em] uppercase">Lojinha da Patty</h3>
+            <p className="text-[9px] font-bold text-pink-400 uppercase tracking-[0.4em] mt-2">Mimos & Afeto</p>
           </div>
 
-          {/* Seção Segurança - Compacta */}
-          <div className="w-full text-center space-y-2">
-             <h4 className="text-[11px] font-black text-pink-700 uppercase tracking-[0.4em]">SUA COMPRA SEGURA</h4>
-             
-             <div className="bg-pink-50/20 p-4 rounded-[32px] border border-pink-50/50 w-full max-w-sm mx-auto flex flex-col items-center">
-                <div className="w-10 h-10 bg-pink-600 text-white rounded-xl flex items-center justify-center mb-2 shadow-lg shadow-pink-100">
-                   <i className="fa-solid fa-shield-halved text-lg"></i>
-                </div>
-                <h5 className="text-[11px] font-black text-gray-800 uppercase tracking-[0.1em] mb-1 leading-none">LOJA VERIFICADA</h5>
-                <p className="text-[9px] font-bold text-gray-400 leading-tight uppercase tracking-[0.05em] text-center">
-                  AMBIENTE 100% SEGURO. SEUS DADOS E <br/>
-                  SUA ENTREGA SÃO GARANTIDOS <br/>
-                  PESSOALMENTE PELA PATTY.
-                </p>
-             </div>
+          {/* Grid de Informações Vitais */}
+          <div className="w-full flex flex-col sm:flex-row items-center justify-center gap-y-4 gap-x-10 text-center text-[10px] text-gray-400 font-bold uppercase tracking-[0.2em] border-y border-pink-50/60 py-8">
+            <a 
+              href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}`} 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="hover:text-pink-600 transition-colors"
+            >
+              Fale Conosco
+            </a>
+            
+            <span className="hidden sm:inline text-pink-200">•</span>
+            
+            <span>Atendimento Seg a Sáb</span>
+
+            <span className="hidden sm:inline text-pink-200">•</span>
+
+            <span>Compra Segura</span>
           </div>
 
           {/* Copyright Final */}
-          <div className="mt-8 pt-4 border-t border-pink-50 w-full flex flex-col items-center gap-3">
-             <div className="flex gap-4 items-center opacity-30 grayscale scale-90">
-                <i className="fa-brands fa-cc-visa text-xl"></i>
-                <i className="fa-brands fa-cc-mastercard text-xl"></i>
-                <i className="fa-solid fa-money-bill-transfer text-lg"></i>
-                <span className="text-[8px] font-black text-gray-400 uppercase tracking-widest ml-2">PIX</span>
-             </div>
-             
-             <p className="text-[8px] font-black text-gray-400 uppercase tracking-[0.3em] text-center">
-                &copy; {CURRENT_YEAR} LOJINHA DA PATTY • TODOS OS DIREITOS RESERVADOS
+          <div className="mt-12 text-center space-y-1.5">
+             <p className="text-[8px] font-black text-gray-400 uppercase tracking-[0.3em]">
+                &copy; {CURRENT_YEAR} LOJINHA DA PATTY
              </p>
+             <p className="text-[7px] text-gray-300 font-bold uppercase tracking-[0.2em]">Todos os direitos reservados</p>
           </div>
         </div>
         
