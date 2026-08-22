@@ -63,6 +63,16 @@
 
 /* --- DARK MODE STYLING (Modo Escuro Completo e Sem Perdas de Contraste) --- */
 
+/* Logo Badge Styling - Always crisp and high visibility */
+.patty-logo-badge {
+  background-color: #ffffff !important;
+}
+html.dark .patty-logo-badge {
+  background-color: #ffffff !important;
+  border-color: #f472b6 !important;
+  box-shadow: 0 0 15px rgba(244, 114, 182, 0.25) !important;
+}
+
 /* Transições suaves */
 body, div, nav, header, section, footer, main, select, input, textarea, button, p, h1, h2, h3, h4, h5, h6, span, a, i {
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
@@ -122,20 +132,39 @@ html.dark button.bg-white:hover {
 }
 
 /* Cores de textos no Modo Escuro */
+html.dark .text-gray-950,
 html.dark .text-gray-900,
 html.dark .text-gray-800,
 html.dark .text-gray-700 {
   color: #ffffff !important;
 }
 
+html.dark h1,
+html.dark h2,
+html.dark h3,
+html.dark h4,
+html.dark h5,
+html.dark h6 {
+  color: #ffffff;
+}
+
+html.dark p,
+html.dark span {
+  color: inherit;
+}
+
 html.dark .text-gray-600,
 html.dark .text-gray-500 {
-  color: #f9a8d4 !important; /* Rosa claro legível */
+  color: #fce7f3 !important; /* Rosa bem claro legível */
 }
 
 html.dark .text-gray-400,
 html.dark .text-gray-300 {
   color: #f472b6 !important;
+}
+
+html.dark .border-dashed {
+  border-color: #ec4899 !important;
 }
 
 html.dark .text-pink-950,

@@ -906,10 +906,39 @@ const Dashboard: React.FC<DashboardProps> = ({
 
   useEffect(() => { setSettingsForm(settings); }, [settings]);
 
+  const [inventorySearch, setInventorySearch] = useState('');
+  const [inventoryStockFilter, setInventoryStockFilter] = useState<'all' | 'in_stock' | 'low_stock' | 'out_of_stock'>('all');
+
   const lowStockProducts = useMemo(() => {
     const threshold = settings.stockThreshold || 5;
-    return products.filter(p => p.stock <= threshold);
+    return products.filter(p => p.stock <= threshold && p.stock > 0);
   }, [products, settings.stockThreshold]);
+
+  const outOfStockProducts = useMemo(() => {
+    return products.filter(p => p.stock <= 0);
+  }, [products]);
+
+  const filteredInventoryProducts = useMemo(() => {
+    const threshold = settings.stockThreshold || 5;
+    return products.filter(p => {
+      const matchesSearch = p.name.toLowerCase().includes(inventorySearch.toLowerCase()) ||
+        (p.brand && p.brand.toLowerCase().includes(inventorySearch.toLowerCase())) ||
+        (p.category && p.category.toLowerCase().includes(inventorySearch.toLowerCase()));
+      
+      if (!matchesSearch) return false;
+
+      if (inventoryStockFilter === 'out_of_stock') {
+        return p.stock <= 0;
+      }
+      if (inventoryStockFilter === 'low_stock') {
+        return p.stock > 0 && p.stock <= threshold;
+      }
+      if (inventoryStockFilter === 'in_stock') {
+        return p.stock > threshold;
+      }
+      return true;
+    });
+  }, [products, inventorySearch, inventoryStockFilter, settings.stockThreshold]);
 
   const handleSendWhatsappStockAlert = () => {
     if (lowStockProducts.length === 0) return;
@@ -1208,10 +1237,15 @@ const Dashboard: React.FC<DashboardProps> = ({
           )}
           <div className="bg-white p-6 md:p-10 rounded-[40px] border border-pink-100 space-y-8 shadow-sm">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-pink-50 pb-4">
-              <h3 className="text-xl font-black text-gray-800 uppercase flex items-center">
-                <span>Lista de Produtos</span>
-                <HelpButton section="inventory" />
-              </h3>
+              <div>
+                <h3 className="text-xl font-black text-gray-800 uppercase flex items-center">
+                  <span>Lista de Produtos</span>
+                  <HelpButton section="inventory" />
+                </h3>
+                <p className="text-[11px] font-bold text-gray-500 uppercase mt-0.5">
+                  {products.length} cadastrados • {outOfStockProducts.length} em falta • {lowStockProducts.length} com pouco estoque
+                </p>
+              </div>
               <div className="flex gap-2 w-full sm:w-auto">
                 <button 
                   onClick={() => setIsImportModalOpen(true)} 
@@ -1229,44 +1263,153 @@ const Dashboard: React.FC<DashboardProps> = ({
                 </button>
               </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {products.map(p => (
-                <div key={p.id} className="bg-white p-5 rounded-[30px] border border-pink-50 flex items-center justify-between shadow-sm hover:border-pink-300 transition-all">
-                  <div className="flex items-center">
-                    <img src={p.image} className="w-16 h-16 rounded-2xl object-cover mr-4 bg-pink-50 border border-pink-100" />
-                    <div>
-                      <h4 className="font-bold text-gray-900 text-sm leading-tight">{p.name}</h4>
-                      <p className={`text-[10px] font-black uppercase mt-1 ${p.stock <= (settings.stockThreshold || 5) ? 'text-red-600' : 'text-gray-400'}`}>{p.stock} un. em estoque</p>
-                    </div>
-                  </div>
-                  <div className="flex gap-2">
-                    <button 
-                      onClick={() => handleOpenProductModal(p)} 
-                      className="w-12 h-12 rounded-2xl bg-pink-50 text-pink-700 flex items-center justify-center hover:bg-pink-700 hover:text-white transition-all"
-                      title="Editar Mimo"
-                    >
-                      <i className="fa-solid fa-pen text-sm"></i>
-                    </button>
-                    <button 
-                      onClick={() => {
-                        openConfirm(
-                          'Excluir Mimo 🗑️',
-                          `Deseja realmente excluir o mimo "${p.name}" permanentemente?`,
-                          () => {
-                            setProducts(prev => prev.filter(item => item.id !== p.id));
-                            triggerToast('Mimo excluído com sucesso! 🗑️');
-                          }
-                        );
-                      }} 
-                      className="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-600 hover:text-white transition-all"
-                      title="Excluir Mimo"
-                    >
-                      <i className="fa-solid fa-trash text-sm"></i>
-                    </button>
-                  </div>
-                </div>
-              ))}
+
+            {/* Barra de Busca e Filtro de Estoque no Painel */}
+            <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between bg-pink-50/40 p-4 rounded-2xl border border-pink-100">
+              <div className="relative flex-1">
+                <i className="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-pink-500 text-xs"></i>
+                <input 
+                  type="text" 
+                  placeholder="Buscar mimo por nome, marca ou categoria..." 
+                  value={inventorySearch}
+                  onChange={e => setInventorySearch(e.target.value)}
+                  className="w-full bg-white border border-pink-200 rounded-xl pl-9 pr-8 py-2.5 text-xs font-bold text-gray-800 placeholder:text-gray-400 outline-none focus:border-pink-500 shadow-sm"
+                />
+                {inventorySearch && (
+                  <button 
+                    onClick={() => setInventorySearch('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-pink-700 text-xs"
+                  >
+                    <i className="fa-solid fa-xmark"></i>
+                  </button>
+                )}
+              </div>
+
+              <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+                <button
+                  type="button"
+                  onClick={() => setInventoryStockFilter('all')}
+                  className={`px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all ${
+                    inventoryStockFilter === 'all'
+                      ? 'bg-pink-700 text-white shadow-sm'
+                      : 'bg-white text-gray-700 border border-pink-100 hover:border-pink-300'
+                  }`}
+                >
+                  Todos ({products.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setInventoryStockFilter('in_stock')}
+                  className={`px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all ${
+                    inventoryStockFilter === 'in_stock'
+                      ? 'bg-emerald-600 text-white shadow-sm'
+                      : 'bg-white text-emerald-700 border border-emerald-100 hover:border-emerald-300'
+                  }`}
+                >
+                  Em Estoque
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setInventoryStockFilter('low_stock')}
+                  className={`px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all ${
+                    inventoryStockFilter === 'low_stock'
+                      ? 'bg-amber-600 text-white shadow-sm'
+                      : 'bg-white text-amber-700 border border-amber-100 hover:border-amber-300'
+                  }`}
+                >
+                  Estoque Baixo ({lowStockProducts.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setInventoryStockFilter('out_of_stock')}
+                  className={`px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all ${
+                    inventoryStockFilter === 'out_of_stock'
+                      ? 'bg-red-600 text-white shadow-sm'
+                      : 'bg-white text-red-700 border border-red-100 hover:border-red-300'
+                  }`}
+                >
+                  Em Falta ({outOfStockProducts.length})
+                </button>
+              </div>
             </div>
+
+            {filteredInventoryProducts.length === 0 ? (
+              <div className="text-center py-12 bg-pink-50/20 rounded-3xl border-2 border-dashed border-pink-200">
+                <i className="fa-solid fa-box-open text-3xl text-pink-400 mb-2"></i>
+                <p className="text-sm font-black text-gray-700 uppercase">Nenhum mimo encontrado nesse filtro</p>
+                <p className="text-xs text-gray-500 mt-1">Altere o termo de busca ou selecione outro filtro acima.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {filteredInventoryProducts.map(p => {
+                  const isOutOfStock = p.stock <= 0;
+                  const isLowStock = !isOutOfStock && p.stock <= (settings.stockThreshold || 5);
+
+                  return (
+                    <div key={p.id} className={`bg-white p-5 rounded-[30px] border flex items-center justify-between shadow-sm transition-all ${
+                      isOutOfStock 
+                        ? 'border-red-200 bg-red-50/20 hover:border-red-400' 
+                        : isLowStock 
+                          ? 'border-amber-200 bg-amber-50/20 hover:border-amber-400' 
+                          : 'border-pink-50 hover:border-pink-300'
+                    }`}>
+                      <div className="flex items-center min-w-0 pr-2">
+                        <img src={p.image} className="w-16 h-16 rounded-2xl object-cover mr-4 bg-pink-50 border border-pink-100 shrink-0" />
+                        <div className="min-w-0">
+                          <h4 className="font-bold text-gray-900 text-sm leading-tight truncate">{p.name}</h4>
+                          <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                            <span className={`text-[10px] font-black uppercase ${
+                              isOutOfStock ? 'text-red-700' : isLowStock ? 'text-amber-700' : 'text-gray-500'
+                            }`}>
+                              {p.stock} un.
+                            </span>
+
+                            {isOutOfStock ? (
+                              <span className="bg-red-100 text-red-700 border border-red-200 px-2 py-0.5 rounded-full text-[9px] font-black uppercase">
+                                🚫 Em Falta
+                              </span>
+                            ) : isLowStock ? (
+                              <span className="bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full text-[9px] font-black uppercase">
+                                ⚠️ Repor
+                              </span>
+                            ) : (
+                              <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full text-[9px] font-black uppercase">
+                                ✅ Disponível
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex gap-2 shrink-0">
+                        <button 
+                          onClick={() => handleOpenProductModal(p)} 
+                          className="w-12 h-12 rounded-2xl bg-pink-50 text-pink-700 flex items-center justify-center hover:bg-pink-700 hover:text-white transition-all"
+                          title="Editar Mimo"
+                        >
+                          <i className="fa-solid fa-pen text-sm"></i>
+                        </button>
+                        <button 
+                          onClick={() => {
+                            openConfirm(
+                              'Excluir Mimo 🗑️',
+                              `Deseja realmente excluir o mimo "${p.name}" permanentemente?`,
+                              () => {
+                                setProducts(prev => prev.filter(item => item.id !== p.id));
+                                triggerToast('Mimo excluído com sucesso! 🗑️');
+                              }
+                            );
+                          }} 
+                          className="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-600 hover:text-white transition-all"
+                          title="Excluir Mimo"
+                        >
+                          <i className="fa-solid fa-trash text-sm"></i>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -1374,10 +1517,24 @@ const Dashboard: React.FC<DashboardProps> = ({
 
               <div className="bg-pink-50/30 p-10 rounded-[40px] border-4 border-pink-100 space-y-6">
                 <h4 className="text-[14px] font-black text-pink-700 uppercase flex items-center">
-                  <span>Gestão de Alertas</span>
+                  <span>Gestão de Estoque, Alertas e Vitrine</span>
                   <HelpButton section="alerts" />
                 </h4>
                 <div className="space-y-4">
+                  <div className="flex items-center justify-between bg-white p-6 rounded-3xl shadow-sm border-2 border-pink-100">
+                    <div>
+                      <h5 className="text-[13px] font-black text-gray-900 uppercase">Ocultar produtos em falta da Vitrine 🚫</h5>
+                      <p className="text-[11px] font-bold text-gray-500 uppercase">Oculta da vitrine os mimos que ficarem com estoque zerado (0) por padrão.</p>
+                    </div>
+                    <button 
+                      type="button"
+                      onClick={() => setSettingsForm({ ...settingsForm, hideOutOfStockByDefault: !settingsForm.hideOutOfStockByDefault })} 
+                      className={`w-16 h-9 rounded-full p-1.5 transition-all flex items-center ${settingsForm.hideOutOfStockByDefault ? 'bg-pink-600' : 'bg-gray-300'}`}
+                    >
+                      <div className={`w-6 h-6 rounded-full bg-white shadow-md transform transition-transform ${settingsForm.hideOutOfStockByDefault ? 'translate-x-7' : 'translate-x-0'}`}></div>
+                    </button>
+                  </div>
+
                   <div className="flex items-center justify-between bg-white p-6 rounded-3xl shadow-sm border-2 border-pink-100">
                     <div>
                       <h5 className="text-[13px] font-black text-gray-900 uppercase">Avisar falta de produtos?</h5>

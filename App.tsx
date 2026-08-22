@@ -606,12 +606,12 @@ const App: React.FC = () => {
       {/* Navigation Bars */}
       <nav className="bg-white border-b border-pink-100 sticky top-0 z-50 shadow-sm hidden md:block">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-20 items-center">
+          <div className="flex justify-between min-h-[92px] py-2.5 items-center">
             <Link to="/" className="flex items-center group">
               <PattyLogo 
-                imgClassName="w-16 h-16 group-hover:scale-105 transition-transform" 
+                imgClassName="h-16 lg:h-20 w-auto min-w-[68px] max-w-[220px]" 
                 showText={true} 
-                textSize="text-3xl lg:text-4xl"
+                textSize="text-3xl lg:text-[38px]"
                 customLogo={settings.logo}
               />
             </Link>
@@ -619,7 +619,7 @@ const App: React.FC = () => {
               <Link to="/" className={`transition-colors ${location.pathname === '/' ? 'text-pink-700' : 'text-gray-400 hover:text-pink-700'}`}>Vitrine</Link>
               <Link to="/orders" className={`transition-colors ${location.pathname === '/orders' ? 'text-pink-700' : 'text-gray-400 hover:text-pink-700'}`}>Pedidos</Link>
               <Link to="/admin" className={`transition-colors ${isAdminRoute ? 'text-pink-700' : 'text-gray-400 hover:text-pink-700'}`}>Painel</Link>
-              <Link to="/cart" className={`relative w-10 h-10 flex items-center justify-center bg-pink-100 rounded-full text-pink-700 transition-all hover:bg-pink-200 border border-pink-200 ${isCartBouncing ? 'animate-jello' : ''}`}>
+              <Link to="/cart" className={`relative w-11 h-11 flex items-center justify-center bg-pink-100 rounded-full text-pink-700 transition-all hover:bg-pink-200 border border-pink-200 ${isCartBouncing ? 'animate-jello' : ''}`}>
                 <i className="fa-solid fa-shopping-bag text-lg"></i>
                 {cartItemCount > 0 && (
                   <span className="absolute -top-1 -right-1 bg-pink-700 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full border-2 border-white">
@@ -633,13 +633,13 @@ const App: React.FC = () => {
       </nav>
 
       {/* Header Mobile */}
-      <nav className="bg-white border-b border-pink-100 sticky top-0 z-50 md:hidden px-4 py-3 flex items-center justify-between shadow-sm">
+      <nav className="bg-white border-b border-pink-100 sticky top-0 z-50 md:hidden px-4 py-2.5 flex items-center justify-between shadow-sm">
         <button onClick={() => setIsMobileMenuOpen(true)} className="w-10 h-10 flex items-center justify-center bg-pink-50 text-pink-600 rounded-xl active:scale-90 transition-all border border-pink-100">
           <i className="fa-solid fa-bars-staggered text-lg"></i>
         </button>
         <Link to="/" className="flex items-center">
            <PattyLogo 
-             imgClassName="w-11 h-11" 
+             imgClassName="h-13 sm:h-15 w-auto min-w-[52px] max-w-[150px]" 
              textSize="text-2xl sm:text-3xl" 
              showText={true} 
              customLogo={settings.logo} 
@@ -654,7 +654,7 @@ const App: React.FC = () => {
           <div className="fixed inset-0 bg-pink-900/40 backdrop-blur-sm z-[100] animate-in fade-in duration-300" onClick={() => setIsMobileMenuOpen(false)}></div>
           <div className="fixed top-0 left-0 bottom-0 w-[80%] max-w-[320px] bg-white z-[110] shadow-2xl animate-in slide-in-from-left duration-500 rounded-r-[40px] flex flex-col">
             <div className="p-8 border-b border-pink-50">
-              <PattyLogo imgClassName="w-16 h-16" textSize="text-3xl" customLogo={settings.logo} className="flex flex-col items-start gap-4" />
+              <PattyLogo imgClassName="h-14 w-auto min-w-[56px]" textSize="text-3xl" customLogo={settings.logo} className="flex flex-col items-start gap-4" />
               <button onClick={() => setIsMobileMenuOpen(false)} className="absolute top-6 right-6 text-pink-200 hover:text-pink-600 transition-colors">
                 <i className="fa-solid fa-xmark text-2xl"></i>
               </button>

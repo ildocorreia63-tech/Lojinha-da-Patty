@@ -98,4 +98,5 @@ export interface StoreSettings {
   shippingFixedValue?: number; // Valor do frete fixo / fallback
   shippingFreeThreshold?: number; // Valor mínimo para frete grátis
   shippingRules?: ShippingRule[]; // Tabela de frete por CEP
+  hideOutOfStockByDefault?: boolean; // Ocultar produtos sem estoque (esgotados) da vitrine por padrão
 }

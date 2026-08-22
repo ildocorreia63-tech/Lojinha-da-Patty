@@ -349,7 +349,7 @@ const Cart: React.FC<CartProps> = ({ cart, removeFromCart, updateQuantity, total
 
   if (cart.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 bg-white rounded-[40px] border border-dashed border-pink-200 animate-in fade-in duration-500 relative">
+      <div className="flex flex-col items-center justify-center py-16 md:py-24 px-6 bg-white dark:bg-[#1a0d16] rounded-[40px] border-2 border-dashed border-pink-200 dark:border-pink-900/60 shadow-lg animate-in fade-in duration-500 relative text-center">
         {showRestorePrompt && (
           <div className="absolute top-4 left-1/2 -translate-x-1/2 w-[90%] max-w-sm bg-pink-700 text-white p-6 rounded-[32px] shadow-2xl z-50 animate-in slide-in-from-top-4 duration-500 border-4 border-white">
              <div className="flex items-center gap-4 mb-3">
@@ -364,12 +364,22 @@ const Cart: React.FC<CartProps> = ({ cart, removeFromCart, updateQuantity, total
           </div>
         )}
 
-        <div className="bg-pink-100 w-24 h-24 rounded-full flex items-center justify-center text-pink-500 text-4xl mb-6 animate-bounce">
+        <div className="bg-gradient-to-br from-pink-100 to-pink-200 dark:from-pink-950 dark:to-pink-900 w-24 h-24 rounded-3xl flex items-center justify-center text-pink-600 dark:text-pink-300 text-4xl mb-6 shadow-md ring-8 ring-pink-50 dark:ring-pink-950/40 animate-bounce">
           <i className="fa-solid fa-cart-shopping"></i>
         </div>
-        <h2 className="text-2xl font-bold text-gray-800 mb-2 tracking-tight uppercase">Sacola Vazia</h2>
-        <p className="text-gray-500 mb-8 font-medium">Nenhum mimo por aqui ainda...</p>
-        <Link to="/" className="bg-pink-600 text-white px-10 py-4 rounded-full font-black text-xs uppercase tracking-widest shadow-xl shadow-pink-100 transition-all active:scale-95">Explorar a Vitrine</Link>
+        <h2 className="text-2xl md:text-3xl font-black text-gray-900 dark:text-white mb-2 tracking-tight">
+          Sua sacola está vazia 🌸
+        </h2>
+        <p className="text-gray-600 dark:text-pink-200/90 text-sm md:text-base mb-8 max-w-sm mx-auto font-medium">
+          Nenhum mimo adicionado por aqui ainda... Que tal escolher produtos incríveis na vitrine?
+        </p>
+        <Link 
+          to="/" 
+          className="inline-flex items-center gap-3 bg-gradient-to-r from-pink-600 to-pink-700 hover:from-pink-700 hover:to-pink-800 text-white px-9 py-4 rounded-2xl font-black text-xs md:text-sm uppercase tracking-widest shadow-xl shadow-pink-600/30 hover:shadow-pink-600/50 transition-all hover:scale-105 active:scale-95"
+        >
+          <i className="fa-solid fa-store text-base"></i>
+          <span>Explorar a Vitrine</span>
+        </Link>
       </div>
     );
   }
