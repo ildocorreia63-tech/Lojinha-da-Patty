@@ -89,3 +89,6 @@ export const INITIAL_CLIENTS: Client[] = [
 ];
 
 export const WHATSAPP_NUMBER = '5511999999999';
+
+export const DEFAULT_CONSULTANT_LINK = 'https://www.minhaloja.natura.com/consultoria/pattytoty';
+export const DEFAULT_CONSULTANT_MESSAGE = 'Conheça a Minha Loja e aproveite os produtos incríveis que selecionei para você! Clique no link e faça seu pedido agora:';

@@ -3,6 +3,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Product, StoreSettings, Coupon } from '../types';
 import { PattyLogo } from '../components/PattyLogo';
 import { PromoBanner } from '../components/PromoBanner';
+import { ConsultantSupplierBanner } from '../components/ConsultantSupplierBanner';
 import { LOGO_FILENAME, CURRENT_YEAR, STOCK_THRESHOLD } from '../constants';
 
 interface StoreProps {
@@ -271,6 +272,14 @@ const Store: React.FC<StoreProps> = ({ products, onAddToCart, wishlist, onToggle
         products={products} 
         onVerOfertas={handleVerOfertas} 
       />
+
+      {/* Espaço Digital Oficial Natura & Avon - Compre Direto da Fábrica */}
+      <div className="pt-2 pb-2">
+        <ConsultantSupplierBanner 
+          settings={settings} 
+          onToast={triggerToast} 
+        />
+      </div>
 
       {/* Barra de Busca e Filtros Integrada */}
       <section ref={productsRef} className="space-y-4 pt-1 z-10 relative">

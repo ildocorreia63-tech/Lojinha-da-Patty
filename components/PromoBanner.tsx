@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Coupon, Product, StoreSettings } from '../types';
+import { DEFAULT_CONSULTANT_LINK } from '../constants';
 
 interface PromoBannerProps {
   settings: StoreSettings;
@@ -17,6 +18,8 @@ export const PromoBanner: React.FC<PromoBannerProps> = ({
   const [currentSlide, setCurrentSlide] = useState(0);
   const [copiedCoupon, setCopiedCoupon] = useState<string | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const consultantLink = settings.consultantLink || DEFAULT_CONSULTANT_LINK;
 
   // Filtrar cupons válidos
   const activeCoupons = coupons.filter(c => c.code);
@@ -38,7 +41,19 @@ export const PromoBanner: React.FC<PromoBannerProps> = ({
       bgImage: settings.bannerImage || 'https://images.unsplash.com/photo-1615900119312-2acd3a71f3aa?auto=format&fit=crop&q=80&w=1200',
       gradient: 'from-pink-600 to-pink-400',
     },
-    // Slide 2: Cupons de Desconto (Se houver)
+    // Slide 2: Espaço Digital Natura & Avon (Compre Direto do Fornecedor)
+    {
+      id: 'consultant',
+      badge: 'Espaço Digital Oficial 🌿',
+      title: 'Natura & Avon de Fábrica',
+      subtitle: 'Peça produtos direto do fornecedor com entrega em todo o Brasil na sua casa!',
+      buttonText: 'Comprar no Link Oficial',
+      buttonIcon: 'fa-solid fa-arrow-up-right-from-square',
+      onClick: () => window.open(consultantLink, '_blank', 'noopener,noreferrer'),
+      bgImage: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&q=80&w=1200',
+      gradient: 'from-amber-600 via-orange-500 to-pink-600',
+    },
+    // Slide 3: Cupons de Desconto (Se houver)
     ...(activeCoupons.length > 0 ? [{
       id: 'coupon',
       badge: 'Economize Agora 💖',
@@ -48,7 +63,7 @@ export const PromoBanner: React.FC<PromoBannerProps> = ({
       bgImage: 'https://images.unsplash.com/photo-1512909006721-3d6018887383?auto=format&fit=crop&q=80&w=1200',
       gradient: 'from-purple-600 to-pink-500',
     }] : []),
-    // Slide 3: Promoção de Frete (Se configurado de forma atrativa)
+    // Slide 4: Promoção de Frete (Se configurado de forma atrativa)
     {
       id: 'shipping',
       badge: 'Entrega Especial 🚚',
@@ -68,7 +83,7 @@ export const PromoBanner: React.FC<PromoBannerProps> = ({
       bgImage: 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&q=80&w=1200',
       gradient: 'from-rose-500 to-pink-400',
     },
-    // Slide 4: Ofertas / Promoções Ativas (Se houver produtos em oferta)
+    // Slide 5: Ofertas / Promoções Ativas (Se houver produtos em oferta)
     ...(onSaleProductsCount > 0 ? [{
       id: 'sales',
       badge: 'Ofertas Ativas 🔥',

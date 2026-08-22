@@ -99,4 +99,6 @@ export interface StoreSettings {
   shippingFreeThreshold?: number; // Valor mínimo para frete grátis
   shippingRules?: ShippingRule[]; // Tabela de frete por CEP
   hideOutOfStockByDefault?: boolean; // Ocultar produtos sem estoque (esgotados) da vitrine por padrão
+  consultantLink?: string; // Link da consultora Natura / Avon (ex: https://www.minhaloja.natura.com/consultoria/pattytoty)
+  consultantMessage?: string; // Mensagem explicativa do espaço digital
 }

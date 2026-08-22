@@ -2,7 +2,17 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
 import { Product, Client, CartItem, Order, StoreSettings, Coupon } from './types';
-import { INITIAL_PRODUCTS, INITIAL_CLIENTS, WHATSAPP_NUMBER, ADMIN_PASSWORD, LOGO_FILENAME, CURRENT_YEAR, STOCK_THRESHOLD } from './constants';
+import { 
+  INITIAL_PRODUCTS, 
+  INITIAL_CLIENTS, 
+  WHATSAPP_NUMBER, 
+  ADMIN_PASSWORD, 
+  LOGO_FILENAME, 
+  CURRENT_YEAR, 
+  STOCK_THRESHOLD,
+  DEFAULT_CONSULTANT_LINK,
+  DEFAULT_CONSULTANT_MESSAGE
+} from './constants';
 import { PattyLogo } from './components/PattyLogo';
 import Store from './pages/Store';
 import Dashboard from './pages/Dashboard';
@@ -181,6 +191,8 @@ const App: React.FC = () => {
       shippingType: parsed.shippingType || 'free',
       shippingFixedValue: parsed.shippingFixedValue !== undefined ? parsed.shippingFixedValue : 15,
       shippingFreeThreshold: parsed.shippingFreeThreshold !== undefined ? parsed.shippingFreeThreshold : 150,
+      consultantLink: parsed.consultantLink || DEFAULT_CONSULTANT_LINK,
+      consultantMessage: parsed.consultantMessage || DEFAULT_CONSULTANT_MESSAGE,
     } : {
       whatsapp: WHATSAPP_NUMBER,
       instagram: '#',
@@ -194,6 +206,8 @@ const App: React.FC = () => {
       shippingFixedValue: 15,
       shippingFreeThreshold: 150,
       darkMode: false,
+      consultantLink: DEFAULT_CONSULTANT_LINK,
+      consultantMessage: DEFAULT_CONSULTANT_MESSAGE,
     };
   });
 
@@ -615,8 +629,21 @@ const App: React.FC = () => {
                 customLogo={settings.logo}
               />
             </Link>
-            <div className="flex space-x-8 items-center text-sm font-black uppercase tracking-widest text-gray-800">
+            <div className="flex space-x-6 lg:space-x-8 items-center text-sm font-black uppercase tracking-widest text-gray-800">
               <Link to="/" className={`transition-colors ${location.pathname === '/' ? 'text-pink-700' : 'text-gray-400 hover:text-pink-700'}`}>Vitrine</Link>
+              
+              {/* Link Direto Espaço Digital Natura & Avon */}
+              <a 
+                href={settings.consultantLink || DEFAULT_CONSULTANT_LINK}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-gradient-to-r from-amber-500 to-pink-600 hover:from-amber-600 hover:to-pink-700 text-white text-[11px] font-black px-3.5 py-1.5 rounded-full shadow-sm hover:shadow transition-all flex items-center gap-1.5 active:scale-95"
+                title="Compre direto da fábrica Natura & Avon com entrega em todo o Brasil"
+              >
+                <span>🌿 Natura & Avon</span>
+                <i className="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+              </a>
+
               <Link to="/orders" className={`transition-colors ${location.pathname === '/orders' ? 'text-pink-700' : 'text-gray-400 hover:text-pink-700'}`}>Pedidos</Link>
               <Link to="/admin" className={`transition-colors ${isAdminRoute ? 'text-pink-700' : 'text-gray-400 hover:text-pink-700'}`}>Painel</Link>
               <Link to="/cart" className={`relative w-11 h-11 flex items-center justify-center bg-pink-100 rounded-full text-pink-700 transition-all hover:bg-pink-200 border border-pink-200 ${isCartBouncing ? 'animate-jello' : ''}`}>
@@ -663,6 +690,22 @@ const App: React.FC = () => {
               <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className={`flex items-center gap-4 px-6 py-4 rounded-2xl font-black text-xs uppercase tracking-widest transition-all ${location.pathname === '/' ? 'bg-pink-700 text-white shadow-lg' : 'text-gray-500 hover:bg-pink-50'}`}>
                 <i className="fa-solid fa-store text-lg"></i> Vitrine de Mimos
               </Link>
+              
+              {/* Link do Espaço Natura & Avon no Menu Mobile */}
+              <a 
+                href={settings.consultantLink || DEFAULT_CONSULTANT_LINK}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center justify-between px-6 py-4 rounded-2xl font-black text-xs uppercase tracking-widest bg-gradient-to-r from-amber-500/15 to-pink-500/15 text-amber-900 dark:text-amber-300 border border-amber-300/60 hover:from-amber-500/25 hover:to-pink-500/25 transition-all shadow-sm"
+              >
+                <div className="flex items-center gap-4">
+                  <span className="text-lg">🌿</span>
+                  <span>Espaço Natura & Avon</span>
+                </div>
+                <i className="fa-solid fa-arrow-up-right-from-square text-xs text-amber-600"></i>
+              </a>
+
               <Link to="/orders" onClick={() => setIsMobileMenuOpen(false)} className={`flex items-center gap-4 px-6 py-4 rounded-2xl font-black text-xs uppercase tracking-widest transition-all ${location.pathname === '/orders' ? 'bg-pink-700 text-white shadow-lg' : 'text-gray-500 hover:bg-pink-50'}`}>
                 <i className="fa-solid fa-receipt text-lg"></i> Meus Pedidos
               </Link>
@@ -741,7 +784,7 @@ const App: React.FC = () => {
           </div>
 
           {/* Grid de Informações Vitais */}
-          <div className="w-full flex flex-col sm:flex-row items-center justify-center gap-y-4 gap-x-10 text-center text-[10px] text-gray-400 font-bold uppercase tracking-[0.2em] border-y border-pink-50/60 py-8">
+          <div className="w-full flex flex-col sm:flex-row items-center justify-center gap-y-4 gap-x-8 text-center text-[10px] text-gray-400 font-bold uppercase tracking-[0.2em] border-y border-pink-50/60 py-8">
             <a 
               href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}`} 
               target="_blank" 
@@ -749,6 +792,18 @@ const App: React.FC = () => {
               className="hover:text-pink-600 transition-colors"
             >
               Fale Conosco
+            </a>
+            
+            <span className="hidden sm:inline text-pink-200">•</span>
+
+            <a 
+              href={settings.consultantLink || DEFAULT_CONSULTANT_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1"
+            >
+              <span>🌿 Espaço Natura & Avon</span>
+              <i className="fa-solid fa-arrow-up-right-from-square text-[8px]"></i>
             </a>
             
             <span className="hidden sm:inline text-pink-200">•</span>

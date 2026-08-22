@@ -1515,6 +1515,69 @@ const Dashboard: React.FC<DashboardProps> = ({
                 triggerToast={triggerToast} 
               />
 
+              {/* GESTÃO DO ESPAÇO DIGITAL NATURA & AVON */}
+              <div className="bg-gradient-to-br from-amber-500/10 via-pink-50/50 to-orange-500/10 p-8 md:p-10 rounded-[40px] border-4 border-amber-300 space-y-6">
+                <div className="flex items-center justify-between flex-wrap gap-4 border-b-2 border-amber-200 pb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-2xl flex items-center justify-center shadow-lg text-xl">
+                      🌿
+                    </div>
+                    <div>
+                      <h4 className="text-lg font-black text-gray-900 uppercase">
+                        Espaço Digital Oficial (Natura & Avon)
+                      </h4>
+                      <p className="text-xs font-bold text-amber-800">
+                        Link de consultoria para os clientes comprarem direto da fábrica com entrega em todo o Brasil.
+                      </p>
+                    </div>
+                  </div>
+                  {settingsForm.consultantLink && (
+                    <a
+                      href={settingsForm.consultantLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bg-amber-600 hover:bg-amber-700 text-white text-xs font-black uppercase tracking-wider px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-sm transition-all"
+                    >
+                      <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                      <span>Testar Link</span>
+                    </a>
+                  )}
+                </div>
+
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <label className="block text-[12px] font-black text-gray-900 uppercase tracking-widest flex items-center gap-2">
+                      <i className="fa-solid fa-link text-amber-600"></i>
+                      <span>Link da Loja Oficial Natura / Avon:</span>
+                    </label>
+                    <input 
+                      type="url" 
+                      placeholder="https://www.minhaloja.natura.com/consultoria/pattytoty" 
+                      className="w-full bg-white border-2 border-amber-300 rounded-2xl p-4 font-bold text-gray-900 text-xs md:text-sm outline-none focus:border-amber-600 shadow-sm"
+                      value={settingsForm.consultantLink || ''} 
+                      onChange={e => setSettingsForm({ ...settingsForm, consultantLink: e.target.value })} 
+                    />
+                    <p className="text-[10px] text-gray-500 font-bold">
+                      💡 Quando o cliente clica neste link, a compra é processada direto no portal oficial Natura & Avon e a comissão vai para você!
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="block text-[12px] font-black text-gray-900 uppercase tracking-widest flex items-center gap-2">
+                      <i className="fa-solid fa-message text-amber-600"></i>
+                      <span>Mensagem de Convite / Apresentação:</span>
+                    </label>
+                    <textarea 
+                      rows={3}
+                      placeholder="Conheça a Minha Loja e aproveite os produtos incríveis que selecionei para você! Clique no link e faça seu pedido agora:" 
+                      className="w-full bg-white border-2 border-amber-300 rounded-2xl p-4 font-bold text-gray-900 text-xs outline-none focus:border-amber-600 shadow-sm resize-none"
+                      value={settingsForm.consultantMessage || ''} 
+                      onChange={e => setSettingsForm({ ...settingsForm, consultantMessage: e.target.value })} 
+                    />
+                  </div>
+                </div>
+              </div>
+
               <div className="bg-pink-50/30 p-10 rounded-[40px] border-4 border-pink-100 space-y-6">
                 <h4 className="text-[14px] font-black text-pink-700 uppercase flex items-center">
                   <span>Gestão de Estoque, Alertas e Vitrine</span>
