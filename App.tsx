@@ -620,12 +620,12 @@ const App: React.FC = () => {
       {/* Navigation Bars */}
       <nav className="bg-white border-b border-pink-100 sticky top-0 z-50 shadow-sm hidden md:block">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between min-h-[92px] py-2.5 items-center">
+          <div className="flex justify-between min-h-[105px] py-3 items-center">
             <Link to="/" className="flex items-center group">
               <PattyLogo 
-                imgClassName="h-16 lg:h-20 w-auto min-w-[68px] max-w-[220px]" 
+                imgClassName="h-20 lg:h-24 w-auto min-w-[85px] max-w-[260px]" 
                 showText={true} 
-                textSize="text-3xl lg:text-[38px]"
+                textSize="text-3xl lg:text-[42px]"
                 customLogo={settings.logo}
               />
             </Link>
@@ -660,30 +660,30 @@ const App: React.FC = () => {
       </nav>
 
       {/* Header Mobile */}
-      <nav className="bg-white border-b border-pink-100 sticky top-0 z-50 md:hidden px-4 py-2.5 flex items-center justify-between shadow-sm">
-        <button onClick={() => setIsMobileMenuOpen(true)} className="w-10 h-10 flex items-center justify-center bg-pink-50 text-pink-600 rounded-xl active:scale-90 transition-all border border-pink-100">
+      <nav className="bg-white border-b border-pink-100 sticky top-0 z-50 md:hidden px-4 py-3 flex items-center justify-between shadow-sm min-h-[76px]">
+        <button onClick={() => setIsMobileMenuOpen(true)} className="w-11 h-11 flex items-center justify-center bg-pink-50 text-pink-600 rounded-2xl active:scale-90 transition-all border border-pink-100 shadow-sm shrink-0">
           <i className="fa-solid fa-bars-staggered text-lg"></i>
         </button>
         <Link to="/" className="flex items-center">
            <PattyLogo 
-             imgClassName="h-13 sm:h-15 w-auto min-w-[52px] max-w-[150px]" 
+             imgClassName="h-16 sm:h-18 w-auto min-w-[65px] max-w-[180px]" 
              textSize="text-2xl sm:text-3xl" 
              showText={true} 
              customLogo={settings.logo} 
            />
         </Link>
-        <div className="w-10"></div>
+        <div className="w-11"></div>
       </nav>
 
       {/* Side Menu Mobile */}
       {isMobileMenuOpen && (
         <>
           <div className="fixed inset-0 bg-pink-900/40 backdrop-blur-sm z-[100] animate-in fade-in duration-300" onClick={() => setIsMobileMenuOpen(false)}></div>
-          <div className="fixed top-0 left-0 bottom-0 w-[80%] max-w-[320px] bg-white z-[110] shadow-2xl animate-in slide-in-from-left duration-500 rounded-r-[40px] flex flex-col">
-            <div className="p-8 border-b border-pink-50">
-              <PattyLogo imgClassName="h-14 w-auto min-w-[56px]" textSize="text-3xl" customLogo={settings.logo} className="flex flex-col items-start gap-4" />
-              <button onClick={() => setIsMobileMenuOpen(false)} className="absolute top-6 right-6 text-pink-200 hover:text-pink-600 transition-colors">
-                <i className="fa-solid fa-xmark text-2xl"></i>
+          <div className="fixed top-0 left-0 bottom-0 w-[82%] max-w-[340px] bg-white z-[110] shadow-2xl animate-in slide-in-from-left duration-500 rounded-r-[40px] flex flex-col">
+            <div className="p-7 border-b border-pink-50 relative">
+              <PattyLogo imgClassName="h-18 w-auto min-w-[72px]" textSize="text-3xl" customLogo={settings.logo} className="flex flex-col items-start gap-4" />
+              <button onClick={() => setIsMobileMenuOpen(false)} className="absolute top-6 right-6 text-pink-300 hover:text-pink-600 transition-colors w-9 h-9 flex items-center justify-center rounded-full bg-pink-50">
+                <i className="fa-solid fa-xmark text-xl"></i>
               </button>
             </div>
             <div className="flex-1 py-8 px-6 space-y-2 overflow-y-auto">

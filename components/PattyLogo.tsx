@@ -12,9 +12,9 @@ interface PattyLogoProps {
 
 export const PattyLogo: React.FC<PattyLogoProps> = ({
   className = "flex items-center",
-  imgClassName = "h-16 md:h-20 w-auto min-w-[64px] max-w-[220px]",
+  imgClassName = "h-20 md:h-24 lg:h-28 w-auto min-w-[80px] max-w-[280px]",
   showText = true,
-  textSize = "text-3xl sm:text-4xl lg:text-[40px]",
+  textSize = "text-3xl sm:text-4xl lg:text-[44px]",
   textColor = "text-pink-600",
   customLogo
 }) => {
@@ -22,8 +22,8 @@ export const PattyLogo: React.FC<PattyLogoProps> = ({
   const logoSrc = customLogo || `./${LOGO_FILENAME}`;
 
   return (
-    <div className={`${className} gap-3 sm:gap-4 select-none items-center`}>
-      <div className={`patty-logo-badge relative flex-shrink-0 flex items-center justify-center bg-white p-2 md:p-2.5 rounded-2xl md:rounded-[24px] border-2 border-pink-100 shadow-md transition-all duration-300 hover:shadow-lg hover:border-pink-300 ${imgClassName}`}>
+    <div className={`${className} gap-3 sm:gap-5 select-none items-center`}>
+      <div className={`patty-logo-badge relative flex-shrink-0 flex items-center justify-center bg-white p-2.5 md:p-3.5 rounded-2xl md:rounded-[28px] border-2 border-pink-100 shadow-md transition-all duration-300 hover:shadow-xl hover:border-pink-300 hover:scale-105 ${imgClassName}`}>
         {!imgError && (customLogo || LOGO_FILENAME) ? (
           <img
             src={logoSrc}
@@ -33,8 +33,8 @@ export const PattyLogo: React.FC<PattyLogoProps> = ({
             onError={() => setImgError(true)}
           />
         ) : (
-          <div className="h-full w-12 flex items-center justify-center text-pink-500">
-            <i className="fa-solid fa-butterfly text-3xl animate-pulse"></i>
+          <div className="h-full w-14 flex items-center justify-center text-pink-500">
+            <i className="fa-solid fa-butterfly text-4xl animate-pulse"></i>
           </div>
         )}
       </div>
