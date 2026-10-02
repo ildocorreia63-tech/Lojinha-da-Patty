@@ -168,7 +168,36 @@ const AdminLogin: React.FC<{ onLogin: (pw: string) => Promise<boolean> | boolean
 const App: React.FC = () => {
   const [products, setProductsState] = useState<Product[]>(() => {
     const saved = localStorage.getItem('patty_products');
-    return saved ? JSON.parse(saved) : INITIAL_PRODUCTS;
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const isOldMock = parsed.length <= 3 && parsed.some((p: any) => p.name?.includes('Floral Encanto') || !p.brand);
+          const hasUnsplash = parsed.some((p: any) => p.image?.includes('unsplash.com'));
+          if (!isOldMock && !hasUnsplash) {
+            return parsed;
+          }
+          if (hasUnsplash) {
+            const upgraded = parsed.map((p: Product) => {
+              const official = INITIAL_PRODUCTS.find(ip => ip.id === p.id || ip.name.toLowerCase() === p.name.toLowerCase());
+              if (official && (p.image?.includes('unsplash.com') || !p.image)) {
+                return {
+                  ...p,
+                  image: official.image,
+                  gallery: official.gallery && official.gallery.length > 0 ? official.gallery : p.gallery
+                };
+              }
+              return p;
+            });
+            localStorage.setItem('patty_products', JSON.stringify(upgraded));
+            return upgraded;
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    return INITIAL_PRODUCTS;
   });
 
   const [clients, setClientsState] = useState<Client[]>(() => {
@@ -285,7 +314,25 @@ const App: React.FC = () => {
       if (snapshot.exists()) {
         const data = snapshot.data();
         if (data && Array.isArray(data.list)) {
-          setProductsState(data.list);
+          const hasUnsplash = data.list.some((p: any) => p.image?.includes('unsplash.com'));
+          if (hasUnsplash) {
+            const upgraded = data.list.map((p: Product) => {
+              const official = INITIAL_PRODUCTS.find(ip => ip.id === p.id || ip.name.toLowerCase() === p.name.toLowerCase());
+              if (official && (p.image?.includes('unsplash.com') || !p.image)) {
+                return {
+                  ...p,
+                  image: official.image,
+                  gallery: official.gallery && official.gallery.length > 0 ? official.gallery : p.gallery
+                };
+              }
+              return p;
+            });
+            setProductsState(upgraded);
+            localStorage.setItem('patty_products', JSON.stringify(upgraded));
+            setDoc(doc(db, 'products', 'all'), { list: upgraded }).catch(() => {});
+          } else {
+            setProductsState(data.list);
+          }
         }
       } else {
         setDoc(doc(db, 'products', 'all'), { list: products }).catch(error => {
@@ -620,12 +667,13 @@ const App: React.FC = () => {
       {/* Navigation Bars */}
       <nav className="bg-white border-b border-pink-100 sticky top-0 z-50 shadow-sm hidden md:block">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between min-h-[105px] py-3 items-center">
-            <Link to="/" className="flex items-center group">
+          <div className="flex justify-between min-h-[120px] lg:min-h-[136px] py-3 lg:py-3.5 items-center">
+            <Link to="/" className="flex items-center group py-1">
               <PattyLogo 
-                imgClassName="h-20 lg:h-24 w-auto min-w-[85px] max-w-[260px]" 
+                className="flex items-center"
+                imgClassName="h-[88px] lg:h-[104px] xl:h-[112px] aspect-[1.83/1] w-auto max-w-[240px] lg:max-w-[280px]" 
                 showText={true} 
-                textSize="text-3xl lg:text-[42px]"
+                textSize="text-2xl lg:text-[34px] xl:text-[38px]"
                 customLogo={settings.logo}
               />
             </Link>
@@ -660,14 +708,14 @@ const App: React.FC = () => {
       </nav>
 
       {/* Header Mobile */}
-      <nav className="bg-white border-b border-pink-100 sticky top-0 z-50 md:hidden px-4 py-3 flex items-center justify-between shadow-sm min-h-[76px]">
+      <nav className="bg-white border-b border-pink-100 sticky top-0 z-50 md:hidden px-4 py-3.5 flex items-center justify-between shadow-sm min-h-[86px]">
         <button onClick={() => setIsMobileMenuOpen(true)} className="w-11 h-11 flex items-center justify-center bg-pink-50 text-pink-600 rounded-2xl active:scale-90 transition-all border border-pink-100 shadow-sm shrink-0">
           <i className="fa-solid fa-bars-staggered text-lg"></i>
         </button>
-        <Link to="/" className="flex items-center">
+        <Link to="/" className="flex items-center py-1">
            <PattyLogo 
-             imgClassName="h-16 sm:h-18 w-auto min-w-[65px] max-w-[180px]" 
-             textSize="text-2xl sm:text-3xl" 
+             imgClassName="h-14 sm:h-16 aspect-[1.83/1] w-auto min-w-[70px] max-w-[150px]" 
+             textSize="text-xl sm:text-2xl" 
              showText={true} 
              customLogo={settings.logo} 
            />

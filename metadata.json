@@ -1,6 +1,8 @@
 {
-  "name": " Lojinha da Patty",
-  "description": "Uma plataforma completa para venda de perfumes e cosméticos com gestão de estoque, clientes e integração direta com WhatsApp para fechamento de vendas.",
+  "name": "Lojinha da Patty",
+  "description": "Uma plataforma completa para venda de perfumes e cosméticos Natura e Avon com gestão de estoque, clientes e integração direta com WhatsApp para fechamento de vendas.",
   "requestFramePermissions": [],
-  "majorCapabilities": []
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

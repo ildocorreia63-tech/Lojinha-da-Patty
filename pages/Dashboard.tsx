@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Product, StoreSettings, Client, Coupon, Order } from '../types';
+import { INITIAL_PRODUCTS } from '../constants';
 import Clients from './Clients';
 import Reports from './Reports';
 import { AiBannerGenerator } from '../components/AiBannerGenerator';
@@ -973,7 +974,7 @@ const Dashboard: React.FC<DashboardProps> = ({
       setEditingProduct(null);
       setFormData({ 
         name: '', description: '', brand: '', price: 0, costPrice: 0, category: 'Perfume', stock: 0, 
-        image: 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&q=80&w=600', 
+        image: 'https://production.na01.natura.com/on/demandware.static/-/Sites-natura-br-storefront-catalog/default/Produtos/PRODUTO/NATBRA-76423_1.jpg', 
         gallery: [], colors: [], size: '', onSale: false 
       });
       setPriceInput(''); setCostPriceInput(''); setStockInput('');
@@ -1246,17 +1247,31 @@ const Dashboard: React.FC<DashboardProps> = ({
                   {products.length} cadastrados • {outOfStockProducts.length} em falta • {lowStockProducts.length} com pouco estoque
                 </p>
               </div>
-              <div className="flex gap-2 w-full sm:w-auto">
+              <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+                <button 
+                  onClick={() => {
+                    if (window.confirm('Deseja carregar o catálogo completo e atualizado com produtos Natura & Avon oficiais? Seus dados serão atualizados.')) {
+                      setProducts(INITIAL_PRODUCTS);
+                      localStorage.setItem('patty_products', JSON.stringify(INITIAL_PRODUCTS));
+                      triggerToast('Catálogo Natura & Avon carregado com sucesso! 🌿✨');
+                    }
+                  }}
+                  className="flex-1 sm:flex-none bg-amber-50 hover:bg-amber-100 text-amber-800 px-4 py-4 rounded-2xl font-black text-[10px] uppercase border-2 border-amber-300 shadow-sm transition-all flex items-center justify-center gap-2"
+                  title="Carregar catálogo com fotos e descrições dos produtos Natura e Avon"
+                >
+                  <i className="fa-solid fa-sparkles text-amber-600 text-xs"></i>
+                  <span>Catálogo Natura & Avon</span>
+                </button>
                 <button 
                   onClick={() => setIsImportModalOpen(true)} 
-                  className="flex-1 sm:flex-none bg-pink-50 hover:bg-pink-100 text-pink-700 px-6 py-4 rounded-2xl font-black text-[10px] uppercase border-2 border-pink-200 shadow-sm transition-all flex items-center justify-center gap-2"
+                  className="flex-1 sm:flex-none bg-pink-50 hover:bg-pink-100 text-pink-700 px-5 py-4 rounded-2xl font-black text-[10px] uppercase border-2 border-pink-200 shadow-sm transition-all flex items-center justify-center gap-2"
                 >
                   <i className="fa-solid fa-file-import text-xs"></i>
                   <span>Importar Planilha</span>
                 </button>
                 <button 
                   onClick={() => handleOpenProductModal()} 
-                  className="flex-1 sm:flex-none bg-pink-700 hover:bg-pink-800 text-white px-6 py-4 rounded-2xl font-black text-[10px] uppercase shadow-lg transition-all flex items-center justify-center gap-2"
+                  className="flex-1 sm:flex-none bg-pink-700 hover:bg-pink-800 text-white px-5 py-4 rounded-2xl font-black text-[10px] uppercase shadow-lg transition-all flex items-center justify-center gap-2"
                 >
                   <i className="fa-solid fa-plus text-xs"></i>
                   <span>Cadastrar Novo</span>

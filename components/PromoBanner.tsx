@@ -50,7 +50,7 @@ export const PromoBanner: React.FC<PromoBannerProps> = ({
       buttonText: 'Comprar no Link Oficial',
       buttonIcon: 'fa-solid fa-arrow-up-right-from-square',
       onClick: () => window.open(consultantLink, '_blank', 'noopener,noreferrer'),
-      bgImage: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&q=80&w=1200',
+      bgImage: 'https://image.hello.natura.com/lib/fe3711717164047a771772/m/1/Desk-Tab-Showcase-Vendidos-Perfumaria-V1.jpg',
       gradient: 'from-amber-600 via-orange-500 to-pink-600',
     },
     // Slide 3: Cupons de Desconto (Se houver)
